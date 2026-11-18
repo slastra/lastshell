@@ -31,6 +31,7 @@ Scope {
         function toggleClipboard(): void { root.summon(clipboard) }
         function toggleNotifications(): void { root.summon(center) }
         function toggleHotkeys(): void { root.summon(hotkeys) }
+        function toggleOverview(): void { root.summon(overview) }
         function toggleRadar(): void { if (Host.desk) root.summon(radar) }
         function toggleEco(): void { root.summon(eco) }
         function toggleWifi(): void { if (Host.laptop) root.summon(wifi) }
@@ -77,6 +78,7 @@ Scope {
     LazyLoader { id: capture; CapturePicker {} }
     LazyLoader { id: upload; VideoUpload {} }
     LazyLoader { id: hotkeys; HotkeySheet {} }
+    LazyLoader { id: overview; Overview {} }
     LazyLoader { id: radar; RadarView {} }
     LazyLoader { id: eco; EcoDialog {} }
     LazyLoader { id: wifi; WifiPicker {} }

@@ -95,6 +95,7 @@ EXEC = [
 IPC = {
     "toggleLauncher":      "App & window launcher",
     "toggleSwitcher":      "Browser tabs",
+    "toggleOverview":      "Workspace overview",
     "toggleAudio":         "Audio output",
     "toggleEffects":       "Wallpaper effect",
     "toggleSchemes":       "Color scheme",

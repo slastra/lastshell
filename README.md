@@ -106,6 +106,7 @@ nested Hyprland, in demo mode, where the password `pass` succeeds.
 |---|---|
 | Launcher (windows first by focus recency, then apps by frecency) | `qs -c lastshell ipc call overlays toggleLauncher` |
 | Tab switcher (every tab, every browser window, every workspace) | `toggleSwitcher` |
+| Workspace overview (every workspace in miniature, its windows pictured in place) | `toggleOverview` |
 | Audio sink picker | `toggleAudio` |
 | Per-app volume mixer | `toggleMixer` |
 | Wallpaper effect picker | `toggleEffects` |
