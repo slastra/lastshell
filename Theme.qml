@@ -91,9 +91,8 @@ Singleton {
     readonly property color agent:  quiet ? neutral : hue(5, "#c9b1ca")   // Claude, the voice assistants, labels
     readonly property color calm:   quiet ? text : ok   // a reading in its normal range
 
-    // ---- the secondary: the color of the small print (a popout's note, a
-    // dialog's footer: key hints, counts, where the data is from). That text
-    // is small and usually worth reading, and a faint gray made it hard to.
+    // ---- the secondary: a hued color for small print. Nothing but the Look
+    // dialog's sample draws in it now (the small print is `subdued`, below).
     // A terminal scheme names no such color, so it is
     // read out of one: the scheme's blue, or its magenta when the blue is
     // gray or too near the accent's hue, or failing both the accent pulled
@@ -123,8 +122,10 @@ Singleton {
         const blue = Qt.color(hue(4, "#8ba9c1")), magenta = Qt.color(hue(5, "#c9b1ca"))
         return readable(ownHue(blue) ? blue : ownHue(magenta) ? magenta : mix(accent, text, 0.5))
     }
-    // the same small print without a hue, for the modals: their footers sit
-    // under a list that already carries the accent and the roles
+    // the small print (a popout's note, a modal's footer: key hints, counts,
+    // where the data is from): a gray, since what it sits beside already
+    // carries the accent and the roles, held to the same 4.5:1 because that
+    // text is small and usually worth reading
     readonly property color subdued: readable(neutral)
 
     // text at the alphas the popouts settled on; `track` is the neutral
