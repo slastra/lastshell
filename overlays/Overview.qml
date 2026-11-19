@@ -391,169 +391,175 @@ Overlay {
             // address, so a window that changes workspace is not made anew.
             // It keeps its picture and glides to its new place.
             Item {
-              x: grid.x; y: grid.y
-              Repeater {
-                model: ScriptModel { values: root.stack }
+                x: grid.x; y: grid.y
+                Repeater {
+                  model: ScriptModel { values: root.stack }
 
-                  Item { // the window's cell, which clips what hangs off the monitor
-                      id: slot
-                      required property string modelData      // a window's address
-                      required property int index
-                      readonly property var client: root.byAddress[modelData] ?? null   // from hyprctl
-                      readonly property var toplevel: root.toplevels[root.bare(modelData)] ?? null
-                      readonly property int wsId: client?.workspace.id ?? -1
-                      readonly property var frame: root.frames[wsId] ?? null
-                      readonly property bool selected: root.selAddr === modelData && root.spaces[root.selWs]?.id === wsId
-                      readonly property bool lifted: root.carriedAddr === modelData
-                      readonly property var entry: DesktopEntries.heuristicLookup(client?.class ?? "")
+                    Item { // the window's cell, which clips what hangs off the monitor
+                        id: slot
+                        required property string modelData      // a window's address
+                        required property int index
+                        readonly property var client: root.byAddress[modelData] ?? null   // from hyprctl
+                        readonly property var toplevel: root.toplevels[root.bare(modelData)] ?? null
+                        readonly property int wsId: client?.workspace.id ?? -1
+                        readonly property var frame: root.frames[wsId] ?? null
+                        readonly property bool selected: root.selAddr === modelData && root.spaces[root.selWs]?.id === wsId
+                        readonly property bool lifted: root.carriedAddr === modelData
+                        readonly property var entry: DesktopEntries.heuristicLookup(client?.class ?? "")
 
-                      // Its place, kept from the last time both lists agreed on
-                      // it: the window list and the workspace list arrive
-                      // apart, and a window between them should stay put.
-                      property real cx: 0
-                      property real cy: 0
-                      property real wx: 0
-                      property real wy: 0
-                      property real ww: 8
-                      property real wh: 8
-                      property bool placed: false
-                      function place() {
-                          if (!client || !frame) return
-                          cx = frame.x
-                          cy = frame.y
-                          wx = Math.round(frame.ox + client.at[0] * frame.k)
-                          wy = Math.round(frame.oy + client.at[1] * frame.k)
-                          ww = Math.max(8, Math.round(client.size[0] * frame.k))
-                          wh = Math.max(8, Math.round(client.size[1] * frame.k))
-                          Qt.callLater(() => slot.placed = true)
-                      }
-                      onClientChanged: place()
-                      onFrameChanged: place()
-                      Component.onCompleted: place()
-                      readonly property bool glides: root.gliding && placed
+                        // Its place, kept from the last time both lists agreed on
+                        // it: the window list and the workspace list arrive
+                        // apart, and a window between them should stay put.
+                        property real cx: 0
+                        property real cy: 0
+                        property real wx: 0
+                        property real wy: 0
+                        property real ww: 8
+                        property real wh: 8
+                        property bool placed: false
+                        function place() {
+                            if (!client || !frame) return
+                            cx = frame.x
+                            cy = frame.y
+                            wx = Math.round(frame.ox + client.at[0] * frame.k)
+                            wy = Math.round(frame.oy + client.at[1] * frame.k)
+                            ww = Math.max(8, Math.round(client.size[0] * frame.k))
+                            wh = Math.max(8, Math.round(client.size[1] * frame.k))
+                            Qt.callLater(() => slot.placed = true)
+                        }
+                        onClientChanged: place()
+                        onFrameChanged: place()
+                        Component.onCompleted: place()
+                        readonly property bool glides: root.gliding && placed
 
-                      visible: placed && frame !== null
-                      x: cx; y: cy
-                      width: root.cellW
-                      height: root.cellH
-                      clip: true
-                      z: index + (crossX.running || crossY.running ? 1000 : 0)   // over the others while it crosses
-                      Behavior on x { enabled: slot.glides; NumberAnimation { id: crossX; duration: root.glide; easing.type: Easing.OutCubic } }
-                      Behavior on y { enabled: slot.glides; NumberAnimation { id: crossY; duration: root.glide; easing.type: Easing.OutCubic } }
+                        visible: placed && frame !== null
+                        x: cx; y: cy
+                        width: root.cellW
+                        height: root.cellH
+                        clip: true
+                        z: index + (crossX.running || crossY.running ? 1000 : 0)   // over the others while it crosses
+                        Behavior on x { enabled: slot.glides; NumberAnimation { id: crossX; duration: root.glide; easing.type: Easing.OutCubic } }
+                        Behavior on y { enabled: slot.glides; NumberAnimation { id: crossY; duration: root.glide; easing.type: Easing.OutCubic } }
 
-                      Rectangle {
-                          id: win
-                          x: slot.wx; y: slot.wy
-                          width: slot.ww; height: slot.wh
-                          color: Theme.surface
-                          opacity: slot.lifted ? 0.3 : 1
-                          Behavior on x { enabled: slot.glides; NumberAnimation { duration: root.glide; easing.type: Easing.OutCubic } }
-                          Behavior on y { enabled: slot.glides; NumberAnimation { duration: root.glide; easing.type: Easing.OutCubic } }
-                          Behavior on width { enabled: slot.glides; NumberAnimation { duration: root.glide; easing.type: Easing.OutCubic } }
-                          Behavior on height { enabled: slot.glides; NumberAnimation { duration: root.glide; easing.type: Easing.OutCubic } }
+                        Rectangle {
+                            id: win
+                            x: slot.wx; y: slot.wy
+                            width: slot.ww; height: slot.wh
+                            color: Theme.surface
+                            opacity: slot.lifted ? 0.3 : 1
+                            Behavior on x { enabled: slot.glides; NumberAnimation { duration: root.glide; easing.type: Easing.OutCubic } }
+                            Behavior on y { enabled: slot.glides; NumberAnimation { duration: root.glide; easing.type: Easing.OutCubic } }
+                            Behavior on width { enabled: slot.glides; NumberAnimation { duration: root.glide; easing.type: Easing.OutCubic } }
+                            Behavior on height { enabled: slot.glides; NumberAnimation { duration: root.glide; easing.type: Easing.OutCubic } }
 
-                          Column { // the plate: what the window is, until there is a picture of it
-                              anchors.centerIn: parent
-                              width: parent.width - 12
-                              spacing: 6
-                              visible: !shot.hasContent && !still.taken
+                            Column { // the plate: what the window is, until there is a picture of it
+                                anchors.centerIn: parent
+                                width: parent.width - 12
+                                spacing: 6
+                                visible: !shot.hasContent && !still.taken
 
-                              Image {
-                                  anchors.horizontalCenter: parent.horizontalCenter
-                                  readonly property int side: Math.max(12, Math.min(40, win.height - 30, win.width - 16))
-                                  width: side; height: side
-                                  sourceSize: Qt.size(80, 80)
-                                  source: slot.entry?.icon ? Quickshell.iconPath(slot.entry.icon, "application-x-executable") : ""
-                                  visible: source != ""
-                              }
-                              PopText {
-                                  width: parent.width
-                                  horizontalAlignment: Text.AlignHCenter
-                                  elide: Text.ElideRight
-                                  size: 11
-                                  dim: 0.7
-                                  visible: win.height > 70 && win.width > 90
-                                  text: slot.client?.title ?? ""
-                              }
-                          }
+                                Image {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    readonly property int side: Math.max(12, Math.min(40, win.height - 30, win.width - 16))
+                                    width: side; height: side
+                                    sourceSize: Qt.size(80, 80)
+                                    source: slot.entry?.icon ? Quickshell.iconPath(slot.entry.icon, "application-x-executable") : ""
+                                    visible: source != ""
+                                }
+                                PopText {
+                                    width: parent.width
+                                    horizontalAlignment: Text.AlignHCenter
+                                    elide: Text.ElideRight
+                                    size: 11
+                                    dim: 0.7
+                                    visible: win.height > 70 && win.width > 90
+                                    text: slot.client?.title ?? ""
+                                }
+                            }
 
-                          // The last picture that was good, kept under the live
-                          // one. A capture ends when its window changes size,
-                          // and a retile changes it for as long as Hyprland
-                          // animates; this holds the place until one starts again.
-                          ShaderEffectSource {
-                              id: still
-                              anchors.fill: parent
-                              sourceItem: shot
-                              live: false
-                              property bool taken: false
-                          }
-                          Timer {
-                              interval: 500
-                              repeat: true
-                              triggeredOnStart: true
-                              running: root.open && shot.hasContent
-                              onTriggered: { still.scheduleUpdate(); still.taken = true }
-                          }
+                            // The last picture that was good, kept under the live
+                            // one. A capture ends when its window changes size,
+                            // and a retile changes it for as long as Hyprland
+                            // animates; this holds the place until one starts again.
+                            ShaderEffectSource {
+                                id: still
+                                anchors.fill: parent
+                                sourceItem: shot
+                                live: false
+                                property bool taken: false
+                            }
+                            // Taken once the live picture has faded in over
+                            // the old one, not as it arrives: taking it then
+                            // would swap the old one out from under the fade.
+                            Timer {
+                                interval: 500
+                                repeat: true
+                                running: root.open && shot.hasContent
+                                onTriggered: { still.scheduleUpdate(); still.taken = true }
+                            }
 
-                          ScreencopyView { // its picture, live
-                              id: shot
-                              anchors.fill: parent
-                              property bool armed: true
-                              property bool had: false    // this visit
-                              captureSource: root.open && armed ? (slot.toplevel?.wayland ?? null) : null
-                              live: true
-                              paintCursor: false
-                              onHasContentChanged: if (hasContent) had = true
-                              opacity: hasContent ? 1 : 0
-                              Behavior on opacity { NumberAnimation { duration: 140 } }
-                          }
-                          Connections {
-                              target: root
-                              function onOpenChanged() { if (!root.open) shot.had = false }
-                          }
-                          // Start an ended capture again, once the retile has
-                          // settled, until one holds. A first capture gets
-                          // longer: starting it over only makes it later.
-                          Timer {
-                              interval: shot.had ? 250 : 1500
-                              repeat: true
-                              running: root.open && !root.settling && slot.toplevel !== null && !shot.hasContent
-                              onTriggered: { shot.armed = false; shot.armed = true }
-                          }
+                            ScreencopyView { // its picture, live
+                                id: shot
+                                anchors.fill: parent
+                                property bool armed: true
+                                property bool had: false    // this visit
+                                captureSource: root.open && armed ? (slot.toplevel?.wayland ?? null) : null
+                                live: true
+                                paintCursor: false
+                                onHasContentChanged: if (hasContent) had = true
+                                // a new picture fades in over the kept one; a lost one just goes
+                                opacity: hasContent ? 1 : 0
+                                Behavior on opacity {
+                                    enabled: shot.hasContent
+                                    NumberAnimation { duration: 280; easing.type: Easing.InOutQuad }
+                                }
+                            }
+                            Connections {
+                                target: root
+                                function onOpenChanged() { if (!root.open) shot.had = false }
+                            }
+                            // Start an ended capture again, once the retile has
+                            // settled, until one holds. A first capture gets
+                            // longer: starting it over only makes it later.
+                            Timer {
+                                interval: shot.had ? 250 : 1500
+                                repeat: true
+                                running: root.open && !root.settling && slot.toplevel !== null && !shot.hasContent
+                                onTriggered: { shot.armed = false; shot.armed = true }
+                            }
 
-                          Rectangle { // the frame, over the picture
-                              anchors.fill: parent
-                              color: "transparent"
-                              border.width: slot.selected ? Theme.hairline + 1 : Theme.hairline
-                              border.color: slot.selected ? Theme.accent : Theme.border
-                          }
+                            Rectangle { // the frame, over the picture
+                                anchors.fill: parent
+                                color: "transparent"
+                                border.width: slot.selected ? Theme.hairline + 1 : Theme.hairline
+                                border.color: slot.selected ? Theme.accent : Theme.border
+                            }
 
-                          MouseArea { // click goes to the window; press and pull carries it
-                              anchors.fill: parent
-                              hoverEnabled: true
-                              property point grab
-                              property bool pulled: false
-                              cursorShape: pulled ? Qt.ClosedHandCursor : Qt.ArrowCursor
-                              onPressed: mouse => { grab = Qt.point(mouse.x, mouse.y); pulled = false }
-                              onPositionChanged: mouse => {
-                                  if (!pressed) { root.point(this, mouse, slot.wsId, slot.modelData); return }
-                                  if (!pulled && Math.hypot(mouse.x - grab.x, mouse.y - grab.y) < 8) return
-                                  // Esc lets go mid-drag: after that this press carries nothing
-                                  if (pulled && root.carried !== win) return
-                                  pulled = true
-                                  root.carry(win, slot.modelData, grab, mouse)
-                              }
-                              onReleased: {
-                                  if (!pulled) { if (containsMouse) root.go(slot.wsId, slot.modelData) }
-                                  else if (root.carried === win) root.drop()
-                                  pulled = false
-                              }
-                              onCanceled: { pulled = false; root.letGo() }
-                          }
-                      }
-                  }
-              }
+                            MouseArea { // click goes to the window; press and pull carries it
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                property point grab
+                                property bool pulled: false
+                                cursorShape: pulled ? Qt.ClosedHandCursor : Qt.ArrowCursor
+                                onPressed: mouse => { grab = Qt.point(mouse.x, mouse.y); pulled = false }
+                                onPositionChanged: mouse => {
+                                    if (!pressed) { root.point(this, mouse, slot.wsId, slot.modelData); return }
+                                    if (!pulled && Math.hypot(mouse.x - grab.x, mouse.y - grab.y) < 8) return
+                                    // Esc lets go mid-drag: after that this press carries nothing
+                                    if (pulled && root.carried !== win) return
+                                    pulled = true
+                                    root.carry(win, slot.modelData, grab, mouse)
+                                }
+                                onReleased: {
+                                    if (!pulled) { if (containsMouse) root.go(slot.wsId, slot.modelData) }
+                                    else if (root.carried === win) root.drop()
+                                    pulled = false
+                                }
+                                onCanceled: { pulled = false; root.letGo() }
+                            }
+                        }
+                    }
+                }
             }
         }
 
