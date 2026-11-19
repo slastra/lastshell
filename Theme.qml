@@ -125,8 +125,8 @@ Singleton {
     // the small print (a popout's note, a modal's footer: key hints, counts,
     // where the data is from): a gray, since what it sits beside already
     // carries the accent and the roles, held to the same 4.5:1 because that
-    // text is small and usually worth reading
-    readonly property color subdued: readable(neutral)
+    // text is small and usually worth reading. A step lighter than `neutral`.
+    readonly property color subdued: readable(mix(base, text, 0.74))
 
     // text at the alphas the popouts settled on; `track` is the neutral
     // slider/ring track, `divider` the rule between popout sections,
