@@ -367,10 +367,21 @@ Overlay {
                                         ScreencopyView { // its picture
                                             id: shot
                                             anchors.fill: parent
-                                            captureSource: root.open ? (win.toplevel?.wayland ?? null) : null
+                                            property bool armed: true
+                                            captureSource: root.open && armed ? (win.toplevel?.wayland ?? null) : null
                                             live: true
                                             paintCursor: false
                                             visible: hasContent
+                                        }
+                                        // A capture does not survive its window changing size (a
+                                        // move retiles both workspaces, and the resize is animated):
+                                        // the picture goes and does not come back. Start it again
+                                        // until one holds.
+                                        Timer {
+                                            interval: 250
+                                            repeat: true
+                                            running: root.open && win.toplevel !== null && !shot.hasContent
+                                            onTriggered: { shot.armed = false; shot.armed = true }
                                         }
 
                                         Rectangle { // the frame, over the picture
