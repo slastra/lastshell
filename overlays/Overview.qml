@@ -303,7 +303,7 @@ Overlay {
                     name: "plus"
                     font.pixelSize: 18
                     color: fresh.target ? Theme.accent
-                        : freshArea.containsMouse || root.carried ? Theme.text : Theme.secondary
+                        : freshArea.containsMouse || root.carried ? Theme.text : Theme.subdued
                 }
                 MouseArea {
                     id: freshArea
@@ -360,7 +360,7 @@ Overlay {
                                 anchors.right: parent.right
                                 anchors.rightMargin: 2
                                 size: 12
-                                color: Theme.secondary
+                                color: Theme.subdued
                                 text: space.windows === 0 ? "empty"
                                     : space.windows === 1 ? "1 window" : `${space.windows} windows`
                             }

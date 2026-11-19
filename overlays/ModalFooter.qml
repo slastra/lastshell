@@ -2,7 +2,7 @@ import QtQuick
 import ".."  // root module
 
 // The seam and 32 px band at the bottom of a modal: key hints left and a
-// count right, both in the secondary color.
+// count right, both in the subdued gray.
 Item {
     property string hint
     property string count: ""
@@ -24,7 +24,7 @@ Item {
             anchors.leftMargin: 18
             anchors.verticalCenter: parent.verticalCenter
             size: 12
-            color: Theme.secondary
+            color: Theme.subdued
             text: parent.parent.hint
         }
         PopText {
@@ -32,7 +32,7 @@ Item {
             anchors.rightMargin: 18
             anchors.verticalCenter: parent.verticalCenter
             size: 12
-            color: Theme.secondary
+            color: Theme.subdued
             text: parent.parent.count
         }
     }

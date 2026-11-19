@@ -123,6 +123,9 @@ Singleton {
         const blue = Qt.color(hue(4, "#8ba9c1")), magenta = Qt.color(hue(5, "#c9b1ca"))
         return readable(ownHue(blue) ? blue : ownHue(magenta) ? magenta : mix(accent, text, 0.5))
     }
+    // the same small print without a hue, for the modals: their footers sit
+    // under a list that already carries the accent and the roles
+    readonly property color subdued: readable(neutral)
 
     // text at the alphas the popouts settled on; `track` is the neutral
     // slider/ring track, `divider` the rule between popout sections,
