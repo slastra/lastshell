@@ -1,7 +1,9 @@
 import Quickshell
 import QtQuick
 
-// Hover popout attached to a chip: a card hanging flush off the bar edge.
+// Hover popout for a chip: a card floating just clear of the bar. It fades in
+// while it settles away from the bar across that gap, and leaves the same
+// way, quicker.
 // Shows while the chip OR the card is hovered, with a grace timer so the
 // pointer can travel between them. Never QtQuick ToolTip — that renders
 // inside the bar window and clips.
@@ -47,28 +49,37 @@ PopupWindow {
     }
 
     onShouldShowChanged: {
-        if (shouldShow) { hideTimer.stop(); visible = true; card.open = true }
+        if (shouldShow) { hideTimer.stop(); visible = true; if (backingWindowVisible) card.open = true }
         else hideTimer.restart()
     }
+    // animate only once the surface is mapped, or the start of it is never seen
+    onBackingWindowVisibleChanged: if (backingWindowVisible && shouldShow) card.open = true
     Timer {
         id: hideTimer
         interval: Theme.popoutGrace
-        onTriggered: if (!root.shouldShow) card.open = false
+        onTriggered: if (!root.shouldShow) {
+            card.open = false
+            if (card.reveal === 0) root.visible = false
+        }
     }
 
     Card {
         id: card
         property bool open: false
-        attach: root.edge
         // the window spans chip edge to card; the gap is its transparent end
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.edge === "top" ? Theme.popoutGap : 0
+        // 0 = hidden, against the bar; 1 = shown, the gap away from it
+        property real reveal: open ? 1 : 0
+        Behavior on reveal { NumberAnimation {
+            duration: card.open ? Theme.slideDuration : Theme.animDuration
+            easing.type: card.open ? Easing.OutCubic : Easing.InCubic
+        } }
+        onRevealChanged: if (reveal === 0 && !open) root.visible = false
+        opacity: reveal
+        y: (root.edge === "top" ? reveal : 1 - reveal) * Theme.popoutGap
         implicitWidth: sheet.width + 2 * Theme.popPad
         implicitHeight: sheet.height + 2 * Theme.popPad
 
-        opacity: open ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
-        onOpacityChanged: if (opacity === 0 && !open) root.visible = false
 
         Column {
             id: sheet

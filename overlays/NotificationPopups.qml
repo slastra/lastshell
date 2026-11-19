@@ -301,19 +301,35 @@ Scope {
 
     // The window stays mapped for one remove transition after the last
     // toast leaves, so that toast slides out instead of vanishing.
-    Timer { id: linger; interval: 170 }
+    Timer { id: linger; interval: Theme.animDuration + 40 }
     Connections {
         target: toasts
         function onCountChanged() { if (toasts.count === 0) linger.restart() }
     }
 
     PanelWindow {
+        id: toastWin
         visible: toasts.count > 0 || linger.running
         color: "transparent"
         anchors { top: true; right: true }
         margins { top: Theme.barHeight + 10; right: 10 }
         implicitWidth: 380
-        implicitHeight: stack.contentHeight
+        // Grows at once, shrinks late: a window that shrank with the list
+        // would cut off the card sliding out and the ones moving up.
+        property real held: 0
+        implicitHeight: Math.max(stack.contentHeight, held)
+        Connections {
+            target: stack
+            function onContentHeightChanged() {
+                if (stack.contentHeight >= toastWin.held) { shrink.stop(); toastWin.held = stack.contentHeight }
+                else shrink.restart()
+            }
+        }
+        Timer {
+            id: shrink
+            interval: Theme.animDuration + Theme.slideDuration + 60
+            onTriggered: toastWin.held = stack.contentHeight
+        }
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
@@ -323,6 +339,7 @@ Scope {
             anchors.fill: parent
             interactive: false
             spacing: 8
+            readonly property int travel: 56   // how far a card slides in and out
             // NOT `model: model` — that self-references the ListView's own
             // model property and silently renders nothing
             model: toasts
@@ -338,16 +355,25 @@ Scope {
                 onActionChosen: action => root.act(notif, action)
             }
 
+            // In: the card fades up while it settles in from the right. Out: the reverse, quicker. Neighbors wait for
+            // the leaving card to clear, then close the gap.
+            // `displaced` also finishes any fade or slide it interrupts: a
+            // burst of notifications otherwise strands cards half-faded.
             add: Transition {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 180; easing.type: Easing.OutCubic }
-                NumberAnimation { property: "x"; from: 40; to: 0; duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.animDuration; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "x"; from: stack.travel; to: 0; duration: Theme.slideDuration + 40; easing.type: Easing.OutQuint }
             }
             remove: Transition {
-                NumberAnimation { property: "opacity"; to: 0; duration: 170; easing.type: Easing.InCubic }
-                NumberAnimation { property: "x"; to: 40; duration: 170; easing.type: Easing.InCubic }
+                NumberAnimation { property: "opacity"; to: 0; duration: Theme.animDuration; easing.type: Easing.InCubic }
+                NumberAnimation { property: "x"; to: stack.travel; duration: Theme.animDuration; easing.type: Easing.InCubic }
             }
             displaced: Transition {
-                NumberAnimation { property: "y"; duration: 200; easing.type: Easing.OutCubic }
+                SequentialAnimation {
+                    PauseAnimation { duration: Theme.animDuration / 2 }
+                    NumberAnimation { property: "y"; duration: Theme.slideDuration; easing.type: Easing.OutCubic }
+                }
+                NumberAnimation { property: "opacity"; to: 1; duration: Theme.animDuration }
+                NumberAnimation { property: "x"; to: 0; duration: Theme.animDuration; easing.type: Easing.OutCubic }
             }
         }
     }

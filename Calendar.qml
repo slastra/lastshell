@@ -14,12 +14,15 @@ Column {
     // owner passes its clock so the ring moves at midnight without a restart
     property date today: new Date()
 
-    Item { // the sheet's header: month on the left, the arrows on the right
+    Item { // the sheet's header: the date on the left, the arrows on the right
         width: parent.width
         height: month.implicitHeight
         PopText {
             id: month
-            text: Qt.formatDate(root.shown, "MMMM yyyy").toLowerCase()
+            // today's date while its month is up; the month and year when browsing
+            readonly property bool current: root.shown.getMonth() === root.today.getMonth()
+                && root.shown.getFullYear() === root.today.getFullYear()
+            text: current ? Qt.formatDate(root.today, "dddd, MMM d") : Qt.formatDate(root.shown, "MMM yyyy")
             size: 14; font.bold: true
         }
         Row {
@@ -48,7 +51,7 @@ Column {
             model: ["Su","Mo","Tu","We","Th","Fr","Sa"]
             PopText {
                 required property string modelData
-                text: modelData.toLowerCase(); width: grid.cell; horizontalAlignment: Text.AlignHCenter
+                text: modelData; width: grid.cell; horizontalAlignment: Text.AlignHCenter
                 dim: 0.55; size: 12
             }
         }

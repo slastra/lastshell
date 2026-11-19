@@ -3,7 +3,9 @@ import QtQuick
 
 // Tooltip as a real popup window: QtQuick Controls ToolTip renders inside
 // the bar window and clips, so every chip tooltip goes through this.
-// Delay-on-hover, instant hide, multi-line capable.
+// Delay-on-hover, instant hide; no wider than Theme.popL. Unlike a Popout it
+// is a free-floating card with a gap: tips sit on short plates (tabs, window
+// icons) that are narrower than their text, so they cannot hang off them.
 PopupWindow {
     id: root
 
@@ -34,15 +36,17 @@ PopupWindow {
 
     Card {
         id: card
-        attach: root.edge
         y: root.edge === "top" ? Theme.popoutGap : 0
-        width: tip.implicitWidth + 2 * Theme.popPad
+        width: tip.width + 2 * Theme.popPad
         height: tip.implicitHeight + 16
 
         PopText {
             id: tip
             anchors.centerIn: parent
             text: root.text
+            // a long title is cut with an ellipsis at the widest card width
+            width: Math.min(implicitWidth, Theme.popL - 2 * Theme.popPad)
+            elide: Text.ElideRight
             size: 13
             textFormat: Text.PlainText
         }

@@ -176,7 +176,7 @@ Singleton {
     readonly property int blinkDuration: 500   // caret and REC pulse half-period
     readonly property int tipDelay: 400        // ChipTip hover delay
     readonly property int popoutGrace: 250     // Popout hide grace
-    readonly property int popoutGap: 0         // popouts and tips hang flush off their plate
+    readonly property int popoutGap: 6         // popouts, tips and menus float this far clear of their plate
     // popouts come in three widths and one padding (see Popout.qml)
     readonly property int popS: 240
     readonly property int popM: 320

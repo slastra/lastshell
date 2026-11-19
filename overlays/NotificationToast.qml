@@ -4,9 +4,9 @@ import ".."  // root module
 
 // One notification card. Urgency lives in the app name's tone and a faint
 // wash of it over the card: critical is loud, normal is present, low is
-// quiet. A rule down the leading edge carries it too, and the countdown
-// drains along the bottom edge, waiting while the pointer is on the stack;
-// cards slide in from the right.
+// quiet. A bar along the top edge carries it too: it drains as the
+// countdown (waiting while the pointer is on the stack) and stays full on a
+// card that never times out; cards slide in from the right.
 Rectangle {
     id: root
     required property var notif
@@ -71,16 +71,14 @@ Rectangle {
     // so a tap on one is not also a tap on the card.
     TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: root.activated() }
 
-    Rectangle { // urgency, as a rule down the leading edge
-        width: 2; height: parent.height
-        color: root.urgencyColor
-    }
-    Rectangle { // the countdown, draining along the bottom edge
-        visible: !root.sticky
-        anchors.bottom: parent.bottom
+    // The bar is a slice of the card's own shape, so with a corner radius
+    // it follows the corners instead of poking past them. A sticky card
+    // never counts down, so its bar stays full.
+    EdgeSlice { // urgency and countdown, along the top edge
+        card: root
         height: 2
         width: parent.width * root.remaining
-        color: Qt.alpha(root.urgencyColor, 0.7)
+        tone: root.sticky ? root.urgencyColor : Qt.alpha(root.urgencyColor, 0.7)
     }
 
     Item { // close
