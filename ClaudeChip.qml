@@ -39,6 +39,7 @@ Chip {
         status: root.session.state === "waiting" ? "waiting on you" : root.session.state
         tone: root.session.state === "waiting" ? Theme.warn
             : root.session.state === "busy" ? Theme.ok : Theme.textMuted
+        note: root.session.address ? "click: go to its window" : ""
 
         Repeater {
             model: root.session.jobs ?? []

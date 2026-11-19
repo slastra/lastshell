@@ -20,7 +20,7 @@ Overlay {
 
     readonly property int gap: 20
     // tallest the body may be before it scrolls
-    readonly property int room: screen.height - 2 * Theme.barHeight - 180
+    readonly property int room: screen.height - 2 * Theme.barHeight - 130
 
     // The list is taken when the gallery opens and whenever a popout comes
     // or goes (a Claude session starting), so a row never reshuffles under

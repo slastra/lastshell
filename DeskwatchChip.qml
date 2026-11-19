@@ -76,6 +76,7 @@ Chip {
         sheetWidth: Theme.popL
         title: "deskwatch"
         note: [
+            "click: full status",
             Deskwatch.presence ? `presence ${Deskwatch.presence}` : "",
             `${Deskwatch.evalsLastHour} evals/h`,
             `gateway ${Deskwatch.age}s ago`,

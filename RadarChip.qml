@@ -53,9 +53,9 @@ Chip {
         sheetWidth: Theme.popL
         title: "storms"
         note: [
+            "click: open the map",
             Radar.payload.valid ? `ProbSevere ${Radar.clock(Radar.payload.valid)}` : "",
             Radar.images.scan ? `${Radar.payload.radar} ${Radar.images.scan}` : "",
-            "click: open the map",
         ].filter(s => s).join("  ·  ")
         status: Radar.tornadoWarning ? "tornado warning"
             : Radar.severeWarning ? "severe t-storm warning"

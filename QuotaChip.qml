@@ -91,7 +91,8 @@ Chip {
         // no percent up here: each window's row below carries its own
         status: Claude.quota.stale ? "stale" : ""
         tone: Theme.warn
-        note: `${Claude.sessions.count} session${Claude.sessions.count === 1 ? "" : "s"} open`
+        note: (Claude.quota.frames.length > 1 ? "click: next gauge in the bar  ·  " : "")
+            + `${Claude.sessions.count} session${Claude.sessions.count === 1 ? "" : "s"} open`
 
         Repeater {
             model: Claude.quota.frames

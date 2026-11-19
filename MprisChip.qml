@@ -61,6 +61,7 @@ Chip {
         title: "media"
         status: Media.players.length === 1 ? "1 player" : `${Media.players.length} players`
         tone: Media.playing.length > 0 ? Theme.ok : Theme.textMuted
+        note: "click: play or pause" + (Media.players.length > 1 ? "  ·  scroll: next player" : "")
 
         Repeater {
             model: Media.players

@@ -140,6 +140,7 @@ Chip {
             return parts.join("  ·  ")
         }
         tone: !Voice.up ? Theme.crit : root.active ? root.tone : Theme.textMuted
+        note: "click: stop speech or pause the reader  ·  right-click: wake word  ·  scroll: reader passage"
     
 
         // now: who has the floor, and what they're saying (or hearing)
@@ -312,12 +313,7 @@ Chip {
                 Action { icon: "mic"; text: "dictate"; hint: "super x"; onTapped: Voice.dictate(false) }
                 Action { icon: "corner-down-left"; text: "dictate & send"; hint: "⇧ super x"; onTapped: Voice.dictate(true) }
             }
-            PopText {
-                width: parent.width
-                wrapMode: Text.Wrap
-                size: 11; dim: 0.35
-                text: "or say “ok computer, dictate …”; end with “enter” to send"
-            }
+            PopNote { text: "or say “ok computer, dictate …”; end with “enter” to send" }
         }
 
         // recent: what you said, what was said back, what got typed

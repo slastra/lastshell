@@ -23,6 +23,11 @@ Canvas {
         const frac = Math.max(0, Math.min(1, (v - lo) / (hi - lo)))
         return (height - 1 - bottomInset) - frac * (height - 2 - bottomInset)
     }
+    // the ground every graph stands on: a hairline along the bottom
+    function ground(ctx) {
+        ctx.fillStyle = Theme.divider
+        ctx.fillRect(0, height - 1, width, 1)
+    }
     // dashed horizontal rule at a value
     function guide(ctx, v, color) {
         const y = Math.round(yFor(v)) + 0.5

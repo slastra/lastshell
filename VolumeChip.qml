@@ -20,6 +20,7 @@ Chip {
         title: "volume"
         status: root.muted ? "muted" : `${Math.round(root.vol * 100)}%`
         tone: root.muted ? Theme.crit : Theme.text
+        note: `click: ${root.muted ? "unmute" : "mute"}  ·  scroll: ±1%`
 
         SliderTrack {
             width: parent.width
@@ -28,12 +29,7 @@ Chip {
             interactive: true
             onSeek: f => Audio.setVolume(f)
         }
-        PopText {
-            width: parent.width
-            elide: Text.ElideRight
-            size: 12; dim: 0.55
-            text: Audio.description
-        }
+        KeyValueRow { key: "output"; value: Audio.description }
     }
 
     ChipBody {

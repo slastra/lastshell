@@ -97,6 +97,7 @@ Chip {
         owner: root
         sheetWidth: Theme.popM
         title: "battery"
+        note: "click: power profile"
         status: `${Math.round(root.pct)}%  ·  ` + (root.charging ? "charging"
             : root.dev?.state === UPowerDeviceState.FullyCharged ? "full" : "discharging")
         tone: Theme.level(100 - root.pct, 80, 90, root.charging ? Theme.ok : Theme.calm)

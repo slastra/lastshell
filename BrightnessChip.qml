@@ -22,8 +22,8 @@ StatChip {
         owner: root
         title: "brightness"
         status: `${Math.round(root.b * 100)}%`
-        note: Backlight.hasSensor
-            ? "click: " + (Backlight.auto ? "manual" : "auto") + "  ·  adjusting sets the offset" : ""
+        note: (Backlight.hasSensor ? `click: ${Backlight.auto ? "manual" : "auto"}  ·  ` : "")
+            + `scroll: ±${Math.round(Backlight.step * 100)}%`
 
         SliderTrack {
             width: parent.width
@@ -31,6 +31,7 @@ StatChip {
             interactive: true
             onSeek: f => Backlight.setLevel(f)
         }
+        PopNote { visible: Backlight.hasSensor && Backlight.auto; text: "in auto, adjusting sets the offset" }
         KeyValueRow { visible: Backlight.hasSensor; key: "mode"; value: Backlight.auto ? "auto" : "manual" }
         KeyValueRow {
             visible: Backlight.hasSensor && Backlight.auto

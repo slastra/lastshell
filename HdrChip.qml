@@ -20,6 +20,7 @@ StatChip {
         owner: root
         title: "sdr brightness"
         status: `${root.b.toFixed(2)}×`
+        note: `click: 1.0× or last  ·  scroll: ±${Hdr.step}`
 
         SliderTrack { // 1.0 at the left edge
             width: parent.width

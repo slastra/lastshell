@@ -26,10 +26,14 @@ ChipRow {
                 return b > 1e6 ? `${(b / 1e6).toFixed(1)} MB/s`
                      : b > 1e3 ? `${(b / 1e3).toFixed(0)} kB/s` : `${b.toFixed(0)} B/s`
             }
-            KeyValueRow { key: "interface"; value: Net.iface || "—" }
-            KeyValueRow { key: "down"; value: netPop.rate(Net.rxBps) }
-            KeyValueRow { key: "up"; value: netPop.rate(Net.txBps) }
+            note: Host.laptop ? "click: wifi networks" : ""
+
             NetGraph { width: parent.width; height: 56; live: netPop.showing }
+            PopNote { text: `down and up, last ${Eco.pollMs / 1000} min` }
+            // the rows carry the colors of their lines
+            KeyValueRow { key: "down"; value: netPop.rate(Net.rxBps); tone: Theme.ok }
+            KeyValueRow { key: "up"; value: netPop.rate(Net.txBps); tone: Theme.agent }
+            KeyValueRow { key: "interface"; value: Net.iface || "—" }
         }
     }
 
@@ -107,13 +111,13 @@ ChipRow {
             status: `${SysStat.tempC}°C`
             tone: Theme.level(SysStat.tempC, 70, 80)
 
+            TempGraph { width: parent.width; height: 56; live: tempPop.showing }
+            PopNote { text: `cpu package, last ${Eco.pollMs / 1000} min` }
             KeyValueRow {
                 readonly property var h: SysStat.tempHistory
-                key: "last 5 min"
+                key: "range"
                 value: h.length > 1 ? `${Math.min(...h)}° to ${Math.max(...h)}°` : "collecting…"
             }
-            TempGraph { width: parent.width; height: 56; live: tempPop.showing }
-            PopNote { text: "cpu package" }
         }
     }
 
@@ -129,7 +133,11 @@ ChipRow {
             status: `${SysStat.diskPct}%`
             tone: Theme.level(SysStat.diskPct, 70, 90)
             PopMeter { frac: SysStat.diskPct / 100; fill: Theme.level(SysStat.diskPct, 70, 90, Theme.accent) }
-            KeyValueRow { key: "used on /"; value: `${SysStat.diskUsed} of ${SysStat.diskTotal}` }
+            // df -h hands over "600G"; said the way memory says it
+            KeyValueRow {
+                key: "used on /"
+                value: `${parseFloat(SysStat.diskUsed)} of ${parseFloat(SysStat.diskTotal)} ${SysStat.diskTotal.slice(-1)}iB`
+            }
         }
     }
 
@@ -184,9 +192,10 @@ ChipRow {
 
         Popout {
             owner: weather
-            title: (Weather.now.condition ?? "weather").toLowerCase()
-            status: `${Weather.now.temp ?? "?"}°F`
+            title: "weather"
+            status: [`${Weather.now.temp ?? "?"}°F`, (Weather.now.condition ?? "").toLowerCase()].filter(s => s).join("  ·  ")
             tone: Theme.calm
+            note: "wttr.in, every 30 min"
 
             KeyValueRow { key: "feels like"; value: `${Weather.now.feels ?? "?"}°` }
             KeyValueRow { key: "wind"; value: Weather.now.wind ?? "—" }

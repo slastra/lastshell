@@ -17,6 +17,17 @@ import QtQuick
 //   ──────────────────────
 //   note                       how to act on it, or where the data is from
 //
+// What goes where, the same in every popout:
+//
+//   title    what the chip is: a fixed lowercase noun, never a reading
+//   status   its reading or verdict right now, in a tone
+//   body     the picture of that reading first (a meter, a slider, a graph
+//            with a PopNote caption under it saying what it plots and over
+//            how long), then the rows, then a Divider and the controls
+//   note     what the chip itself does, always in this form and order:
+//            "click: …  ·  right-click: …  ·  scroll: …", then where the
+//            data is from. Every chip that acts on a click says so here.
+//
 // Type: title 14 bold, body 13, secondary 12 dimmed, note 11 faint. Width is
 // one of Theme.popS / popM / popL. Children are the body and can size
 // themselves with `width: parent.width`. A body that runs a timer or draws
@@ -71,8 +82,19 @@ PopupWindow {
     }
 
     onShouldShowChanged: {
-        if (shouldShow) { hideTimer.stop(); visible = true; if (backingWindowVisible) card.open = true }
+        if (shouldShow) {
+            PopoutRegistry.current = root
+            hideTimer.stop(); visible = true; if (backingWindowVisible) card.open = true
+        }
         else hideTimer.restart()
+    }
+    Connections {
+        target: PopoutRegistry
+        function onCurrentChanged() {
+            if (PopoutRegistry.current === root || root.shouldShow || !card.open) return
+            hideTimer.stop()
+            card.open = false
+        }
     }
     // animate only once the surface is mapped, or the start of it is never seen
     onBackingWindowVisibleChanged: if (backingWindowVisible && shouldShow) card.open = true
