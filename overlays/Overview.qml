@@ -436,36 +436,27 @@ Overlay {
                 height: grid.height
                 readonly property bool target: root.dropId === root.freshId
 
+                LucideIcon { // its heading, where the others carry their number
+                    width: parent.width
+                    height: root.labelH
+                    horizontalAlignment: Text.AlignHCenter
+                    name: "plus"
+                    color: rail.target ? Theme.accent : railArea.containsMouse ? Theme.text : Theme.secondary
+                }
                 Rectangle {
                     anchors.fill: parent
                     anchors.topMargin: root.labelH
                     radius: Theme.innerRadius
                     color: rail.target ? Qt.tint(Theme.base, Qt.alpha(Theme.accent, 0.12)) : "transparent"
                     border.width: rail.target ? Theme.hairline + 1 : Theme.hairline
-                    border.color: rail.target ? Theme.accent : Theme.border
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 4
-                        opacity: rail.target || railArea.containsMouse ? 1 : 0.5
-                        LucideIcon {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            name: "plus"
-                            color: rail.target ? Theme.accent : Theme.secondary
-                        }
-                        PopText {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            size: 12
-                            color: rail.target ? Theme.accent : Theme.secondary
-                            text: root.freshId
-                        }
-                    }
-                    MouseArea {
-                        id: railArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.go(root.freshId)
-                    }
+                    border.color: rail.target ? Theme.accent
+                        : railArea.containsMouse ? Qt.alpha(Theme.accent, 0.8) : Theme.border
+                }
+                MouseArea {
+                    id: railArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: root.go(root.freshId)
                 }
             }
         }
