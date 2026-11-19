@@ -88,7 +88,7 @@ Chip {
     onRateFileChanged: refresh()
     Timer {
         interval: 60000; repeat: true; triggeredOnStart: true
-        running: pop.visible
+        running: pop.showing
         onTriggered: root.refresh()
     }
 
@@ -139,7 +139,7 @@ Chip {
         BatteryGraph {
             id: chargeGraph
             width: parent.width; height: 56
-            live: pop.visible
+            live: pop.showing
             mode: "charge"
             samples: root.chargeLog
             span: root.span
@@ -151,7 +151,7 @@ Chip {
         BatteryGraph {
             id: rateGraph
             width: parent.width; height: 44
-            live: pop.visible
+            live: pop.showing
             mode: "rate"
             samples: root.rateLog
             span: root.span

@@ -80,12 +80,12 @@ Chip {
     // "resets in" is recomputed against this, refreshed once a minute while
     // the card is up, instead of a Date.now() that only re-ran on new frames
     property double now: Date.now()
-    Timer { interval: 60000; running: pop.visible; repeat: true; onTriggered: root.now = Date.now() }
+    Timer { interval: 60000; running: pop.showing; repeat: true; onTriggered: root.now = Date.now() }
 
     Popout {
         id: pop
         owner: root
-        onVisibleChanged: if (visible) root.now = Date.now()
+        onShowingChanged: if (showing) root.now = Date.now()
         sheetWidth: Theme.popM
         title: "claude usage"
         // no percent up here: each window's row below carries its own

@@ -19,7 +19,8 @@ import QtQuick
 //
 // Type: title 14 bold, body 13, secondary 12 dimmed, note 11 faint. Width is
 // one of Theme.popS / popM / popL. Children are the body and can size
-// themselves with `width: parent.width`.
+// themselves with `width: parent.width`. A body that runs a timer or draws
+// a live graph keys it on `showing`.
 PopupWindow {
     id: root
 
@@ -35,7 +36,28 @@ PopupWindow {
     property int spacing: 8
     default property alias content: body.data
 
-    readonly property bool shouldShow: ownerHovered || cardHover.hovered
+    // The gallery overlay borrows the card: while `slot` is set the card
+    // sits in that item, in the gallery's window, and hover opens nothing.
+    property Item slot: null
+    readonly property bool pinned: slot !== null
+    // the content is on a screen, here or in the gallery: what a body's
+    // timers and live graphs run by, never `visible`
+    readonly property bool showing: visible || pinned
+    // what the gallery calls it: the chip's type and the title
+    readonly property string label: {
+        const type = (String(owner).match(/^[A-Za-z]+/) ?? ["Popout"])[0]
+        return title !== "" ? `${type} · ${title}` : type
+    }
+    readonly property real cardWidth: card.implicitWidth
+    readonly property real cardHeight: card.implicitHeight
+    onSlotChanged: {
+        if (pinned) { hideTimer.stop(); card.open = false; visible = false }
+        card.parent = slot ?? contentItem
+    }
+    Component.onCompleted: PopoutRegistry.add(root)
+    Component.onDestruction: PopoutRegistry.remove(root)
+
+    readonly property bool shouldShow: !pinned && (ownerHovered || cardHover.hovered)
 
     implicitWidth: card.implicitWidth
     implicitHeight: card.implicitHeight + Theme.popoutGap
@@ -75,11 +97,10 @@ PopupWindow {
             easing.type: card.open ? Easing.OutCubic : Easing.InCubic
         } }
         onRevealChanged: if (reveal === 0 && !open) root.visible = false
-        opacity: reveal
-        y: (root.edge === "top" ? reveal : 1 - reveal) * Theme.popoutGap
+        opacity: root.pinned ? 1 : reveal
+        y: root.pinned ? 0 : (root.edge === "top" ? reveal : 1 - reveal) * Theme.popoutGap
         implicitWidth: sheet.width + 2 * Theme.popPad
         implicitHeight: sheet.height + 2 * Theme.popPad
-
 
         Column {
             id: sheet

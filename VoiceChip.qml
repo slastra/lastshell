@@ -127,7 +127,7 @@ Chip {
     Popout {
         id: pop
         owner: root
-        onVisibleChanged: if (!visible) root.pickingLane = ""
+        onShowingChanged: if (!showing) root.pickingLane = ""
 
         sheetWidth: Theme.popL
         spacing: 12
@@ -294,7 +294,7 @@ Chip {
             width: parent.width
             active: Reader.active
             visible: active
-            sourceComponent: ReaderPanel { width: pop.sheetWidth; live: pop.visible }
+            sourceComponent: ReaderPanel { width: pop.sheetWidth; live: pop.showing }
         }
         Row {
             visible: !Reader.active

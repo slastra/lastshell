@@ -34,6 +34,7 @@ Scope {
         function toggleOverview(): void { root.summon(overview) }
         function toggleRadar(): void { if (Host.desk) root.summon(radar) }
         function toggleEco(): void { root.summon(eco) }
+        function toggleGallery(): void { root.summon(gallery) }
         function toggleWifi(): void { if (Host.laptop) root.summon(wifi) }
         // tap to start, tap again to stop (the overlay decides which)
         function toggleDictation(): void {
@@ -81,6 +82,17 @@ Scope {
     LazyLoader { id: overview; Overview {} }
     LazyLoader { id: radar; RadarView {} }
     LazyLoader { id: eco; EcoDialog {} }
+    LazyLoader { id: gallery; Gallery { onOpenChanged: kept.galleryOpen = open } }
+    // The gallery is for working on the popouts, and every save reloads the
+    // shell: it comes back open, so an edit shows without summoning it again.
+    PersistentProperties {
+        id: kept
+        reloadableId: "lastshell-gallery"
+        property bool galleryOpen: false   // not `gallery`: the loader's id would shadow it
+        onLoaded: if (kept.galleryOpen) reopen.start()
+    }
+    // once the bars have built their popouts
+    Timer { id: reopen; interval: 400; onTriggered: if (!gallery.active) root.summon(gallery) }
     LazyLoader { id: wifi; WifiPicker {} }
     LazyLoader { id: wifiPass; WifiPassword {} }
     // the picker hands a new secured network over, or iwd asks for a passphrase

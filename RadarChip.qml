@@ -117,7 +117,7 @@ Chip {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.topMargin: 2
-                    live: pop.visible
+                    live: pop.showing
                     values: modelData.tor_hist
                     tone: root.tierTone(modelData.tier)
                 }

@@ -24,7 +24,7 @@ Chip {
     // ticks once a second while the popout is up so "for 4m 12s" stays honest
     // (the card outlives the chip hover: the pointer can sit on it)
     property double now: Date.now()
-    Timer { interval: 1000; running: pop.visible; repeat: true; onTriggered: root.now = Date.now() }
+    Timer { interval: 1000; running: pop.showing; repeat: true; onTriggered: root.now = Date.now() }
 
     function holdLeft() {
         const s = Math.max(0, Math.round((Presence.holdUntil - now) / 1000))
@@ -54,9 +54,9 @@ Chip {
     Popout {
         id: pop
         owner: root
-        onVisibleChanged: {
-            Presence.historyWatchers += visible ? 1 : -1
-            if (visible) root.now = Date.now()
+        onShowingChanged: {
+            Presence.historyWatchers += showing ? 1 : -1
+            if (showing) root.now = Date.now()
         }
 
         sheetWidth: Theme.popM
@@ -79,7 +79,7 @@ Chip {
         }
 
         // gate energy is the radar's; the laptop's ToF sensor has none
-        PresenceGraph { width: parent.width; height: 56; live: pop.visible; visible: Host.desk }
+        PresenceGraph { width: parent.width; height: 56; live: pop.showing; visible: Host.desk }
         PopNote {
             visible: Host.desk
             text: `near-gate moving energy, 60 s  ·  present ≥ ${Presence.threshold}`

@@ -80,6 +80,7 @@ QtObject {
         "square-dashed": "\ue1cb",
         "scan-barcode": "\ue535",
         "keyboard": "\ue284",
+        "layout-grid": "\ue0ff",
         // deskwatch
         "activity": "\ue038",
         "shield-alert": "\ue1fe",

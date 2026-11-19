@@ -29,7 +29,7 @@ ChipRow {
             KeyValueRow { key: "interface"; value: Net.iface || "—" }
             KeyValueRow { key: "down"; value: netPop.rate(Net.rxBps) }
             KeyValueRow { key: "up"; value: netPop.rate(Net.txBps) }
-            NetGraph { width: parent.width; height: 56; live: netPop.visible }
+            NetGraph { width: parent.width; height: 56; live: netPop.showing }
         }
     }
 
@@ -112,7 +112,7 @@ ChipRow {
                 key: "last 5 min"
                 value: h.length > 1 ? `${Math.min(...h)}° to ${Math.max(...h)}°` : "collecting…"
             }
-            TempGraph { width: parent.width; height: 56; live: tempPop.visible }
+            TempGraph { width: parent.width; height: 56; live: tempPop.showing }
             PopNote { text: "cpu package" }
         }
     }
