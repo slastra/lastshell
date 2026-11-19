@@ -88,8 +88,9 @@ Chip {
         onVisibleChanged: if (visible) root.now = Date.now()
         sheetWidth: Theme.popM
         title: "claude usage"
-        status: Claude.quota.stale ? "stale" : `${Math.round(Claude.quota.worstPct)}%`
-        tone: Claude.quota.stale ? Theme.warn : root.accent
+        // no percent up here: each window's row below carries its own
+        status: Claude.quota.stale ? "stale" : ""
+        tone: Theme.warn
         note: `${Claude.sessions.count} session${Claude.sessions.count === 1 ? "" : "s"} open`
 
         Repeater {
