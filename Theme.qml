@@ -183,6 +183,31 @@ Singleton {
     readonly property int popL: 400
     readonly property int popPad: 12
 
+    // ---- the kit's measures (the rules are at the top of Popout.qml). The
+    // shared parts space and size themselves by these; a popout or modal
+    // body states no number of its own.
+    readonly property int gap: 8          // between blocks
+    readonly property int gapTight: 4     // inside a block: line, picture, caption
+    readonly property int gapLoose: 12    // between the sections of a large panel
+    readonly property int barH: 6         // every level bar
+    readonly property int barSlot: 14     // the room a bar sits in, which is what the pointer grabs
+    readonly property int graphH: 56
+    readonly property int iconS: 13       // a glyph in a line of body text
+    // text by role, not by number (PopText.role). The last three are the
+    // modal's: a list row, a header title, a typed query.
+    readonly property var type: ({ title: 14, body: 13, meta: 12, note: 11, row: 15, head: 16, input: 17 })
+    // Two densities with one set of parts: a popout's card is compact, a
+    // modal's is roomy (Card.roomy). A part asks the nearest card which.
+    function roomyOf(item) {
+        for (let p = item ? item.parent : null; p; p = p.parent)
+            if (p.roomy !== undefined) return p.roomy
+        return false
+    }
+    function rowH(roomy) { return roomy ? 40 : 28 }   // a row or a button the pointer can hit
+    // the one look of a selected row, segment or button (RowPlate): this
+    // fill, a hairline in the accent, the title in the accent
+    readonly property color selFill: Qt.alpha(accent, 0.18)
+
     // Left-pad a metric to a fixed digit count, so an item keeps its width
     // as the value crosses 9→10 (the font is monospace; a change of width
     // re-centers the zone and slides everything beside it).
