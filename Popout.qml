@@ -10,28 +10,43 @@ import QtQuick
 //
 // Every popout is the same sheet, top to bottom:
 //
-//   title ......... status     what this is, and its reading right now
+//   Title ......... Verdict
 //   ──────────────────────
-//   body                       rows (KeyValueRow), meters, graphs, lists;
-//                              a Divider between unrelated groups
+//   body
 //   ──────────────────────
-//   note                       how to act on it, or where the data is from
+//   click: …  ·  right-click: …  ·  scroll: …
 //
-// What goes where, the same in every popout:
+// A body is assembled from the kit and from nothing else, and states no
+// size, color or spacing of its own (scripts/lint-kit.py holds it to that):
 //
-//   title    what the chip is: a fixed lowercase noun, never a reading
-//   status   its reading or verdict right now, in a tone
-//   body     the picture of that reading first (a meter, a slider, a graph
-//            with a PopNote caption under it saying what it plots and over
-//            how long), then the rows, then a Divider and the controls
-//   note     what the chip itself does, always in this form and order:
-//            "click: …  ·  right-click: …  ·  scroll: …", then where the
-//            data is from. Every chip that acts on a click says so here.
+//   PopLevel      a name and value on a line, the bar under it
+//   PopReading    the same line over any other picture: a graph, a Segmented
+//   KeyValueRow   a fact: key left, value right
+//   PopItem       a row of a list
+//   PopSwitch     a setting
+//   PopAction     a button;  Segmented  one of n
+//   Divider       between groups;  SectionLabel  starts a named one
+//   PopText       prose
 //
-// Type: title 14 bold, body 13, secondary 12 dimmed, note 11 faint. Width is
-// one of Theme.popS / popM / popL. Children are the body and can size
-// themselves with `width: parent.width`. A body that runs a timer or draws
-// a live graph keys it on `showing`.
+// and from the instruments, which draw themselves from Theme's tokens: the
+// graphs, Calendar, ThreatRibbon, StormMap, VoiceNow, ReaderPanel.
+//
+// What goes where:
+//
+//   1. The title is a fixed noun in sentence case. The status is a verdict
+//      word (Muted, Stale, Present), never a number the body shows. No
+//      verdict, no status.
+//   2. A fact is said once. A number lives on its level's line and the bar
+//      is its picture; no row repeats the status, no caption the title.
+//   3. Readings first, then facts, then lists, then the controls.
+//   4. In a reading the name and value are above the picture and the
+//      caption under it. A caption adds a span, a unit or a threshold.
+//   5. The note is `click`, `rightClick` and `scroll`: only a gesture the
+//      chip gives no cue for. Where data came from is not said; stale data
+//      is a verdict.
+//
+// Width is one of Theme.popS / popM / popL. A body that runs a timer or
+// draws a live graph keys it on `showing`.
 PopupWindow {
     id: root
 
@@ -47,15 +62,12 @@ PopupWindow {
     property string click: ""
     property string rightClick: ""
     property string scroll: ""
-    property string note: ""
     readonly property string gestures: [
         click ? `click: ${click}` : "",
         rightClick ? `right-click: ${rightClick}` : "",
         scroll ? `scroll: ${scroll}` : "",
-        note,
     ].filter(s => s).join("  ·  ")
     property int sheetWidth: Theme.popS
-    property int spacing: 8
     default property alias content: body.data
 
     // The gallery overlay borrows the card: while `slot` is set the card
@@ -139,7 +151,7 @@ PopupWindow {
             id: sheet
             x: Theme.popPad; y: Theme.popPad
             width: root.sheetWidth
-            spacing: root.spacing
+            spacing: Theme.gap
 
             PopoutHeader {
                 visible: root.title !== ""
@@ -153,7 +165,7 @@ PopupWindow {
                 id: body
                 visible: height > 0
                 width: parent.width
-                spacing: root.spacing
+                spacing: Theme.gap
             }
             Divider { visible: root.gestures !== ""; width: parent.width }
             PopNote { visible: root.gestures !== ""; width: parent.width; text: root.gestures }
