@@ -105,113 +105,64 @@ Overlay {
             width: parent.width - 36
             topPadding: 16
             bottomPadding: 16
-            spacing: 16
+            spacing: Theme.gapLoose
 
-            // master switch: the whole row is the hit target
-            Item {
-                width: parent.width
-                height: 44
-
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 3
-                    PopText {
-                        size: 15; font.bold: true
-                        color: root.eco ? Theme.ok : Theme.text
-                        text: !root.scriptFound ? "eco.sh not found" : root.eco ? "On" : "Off"
-                    }
-                    PopText {
-                        size: 12; dim: 0.5
-                        text: root.eco ? "power saver · 60 Hz · no effects · Bluetooth off"
-                                       : "maximum battery life, restores everything on exit"
-                    }
-                }
-
-                Rectangle { // switch
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 46; height: 24
-                    color: root.eco ? Qt.alpha(Theme.ok, 0.3) : Theme.overlay
-                    border.color: root.eco ? Theme.ok : Theme.border
-                    border.width: 1
-                    opacity: root.busy ? 0.5 : 1
-                    Behavior on color { ColorAnimation { duration: Theme.animDuration } }
-
-                    Rectangle {
-                        width: 16; height: 16
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: root.eco ? parent.width - width - 4 : 4
-                        color: root.eco ? Theme.ok : Theme.textMuted
-                        Behavior on x { NumberAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.toggleEco()
-                }
+            // the master switch: the whole row is the hit target
+            PopSwitch {
+                label: root.scriptFound ? "Power saver" : "eco.sh not found"
+                subtitle: root.eco ? "60 Hz, no effects, Bluetooth off"
+                                   : "Maximum battery life; everything comes back on exit"
+                on: root.eco
+                enabled: root.scriptFound && !root.busy
+                onClicked: root.toggleEco()
             }
 
-            Rectangle { width: parent.width; height: Theme.hairline; color: Theme.divider }
+            Divider { width: parent.width }
 
             // CPU profile: independent of eco (eco just picks saver)
-            Column {
-                width: parent.width
-                spacing: 8
-                SectionLabel { text: "cpu profile" }
+            PopReading {
+                name: "CPU profile"
                 Segmented {
-                    width: parent.width
                     options: root.profiles.map((p, i) => ({ value: p[0], label: `${i + 1}  ${p[1]}` }))
                     current: root.st.profile
                     onPicked: v => root.setProfile(v)
                 }
             }
 
-            Rectangle { width: parent.width; height: Theme.hairline; color: Theme.divider }
+            Divider { width: parent.width }
 
             // what eco touches, as it stands right now
             Grid {
+                id: stats
                 columns: 2
-                columnSpacing: 24
-                rowSpacing: 8
+                columnSpacing: Theme.gapWide
+                rowSpacing: Theme.gap
                 width: parent.width
+                readonly property real cell: (width - columnSpacing) / 2
 
-                component Stat: Row {
-                    property string icon
-                    property string label
-                    property string value
-                    property color tone: Theme.text
-                    spacing: 10
-                    width: (parent.width - 24) / 2
-                    LucideIcon { name: parent.icon; font.pixelSize: 14; color: Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
-                    PopText { text: parent.label; dim: 0.5; size: 12; width: 76; anchors.verticalCenter: parent.verticalCenter }
-                    PopText { text: parent.value; color: parent.tone; size: 12; anchors.verticalCenter: parent.verticalCenter }
-                }
-
-                Stat { icon: "monitor"; label: "refresh"; value: root.st.hz ? `${root.st.hz} Hz` : "–" }
-                Stat {
-                    icon: "gauge"; label: "draw"
+                KeyValueRow { width: stats.cell; key: "Refresh"; value: root.st.hz ? `${root.st.hz} Hz` : "–" }
+                KeyValueRow {
+                    width: stats.cell; key: "Draw"
                     value: root.onBattery && root.dev.changeRate > 0 ? `${root.dev.changeRate.toFixed(1)} W` : "on AC"
                     tone: root.onBattery ? Theme.level(root.dev.changeRate, 8, 12) : Theme.textMuted
                 }
-                Stat {
-                    icon: root.st.bt === "off" ? "bluetooth-off" : "bluetooth"; label: "bluetooth"
+                KeyValueRow {
+                    width: stats.cell; key: "Bluetooth"
                     value: root.st.bt ?? "–"
                     tone: root.st.bt === "on" ? Theme.text : Theme.textMuted
                 }
-                Stat {
-                    icon: "keyboard"; label: "kbd light"
+                KeyValueRow {
+                    width: stats.cell; key: "Keyboard light"
                     value: root.st.kbd > 0 ? `level ${root.st.kbd}` : "off"
                     tone: root.st.kbd > 0 ? Theme.text : Theme.textMuted
                 }
-                Stat {
-                    icon: "sparkles"; label: "hyprglaze"
+                KeyValueRow {
+                    width: stats.cell; key: "Hyprglaze"
                     value: root.st.glaze === "active" ? "running" : "stopped"
                     tone: root.st.glaze === "active" ? Theme.text : Theme.textMuted
                 }
-                Stat {
-                    icon: "battery"; label: "battery"
+                KeyValueRow {
+                    width: stats.cell; key: "Battery"
                     value: `${Math.round((root.dev?.percentage ?? 0) * 100)}%`
                     tone: Theme.level(100 - (root.dev?.percentage ?? 0) * 100, 80, 90)
                 }

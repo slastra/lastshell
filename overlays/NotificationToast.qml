@@ -81,22 +81,14 @@ Rectangle {
         tone: root.sticky ? root.urgencyColor : Qt.alpha(root.urgencyColor, 0.7)
     }
 
-    Item { // close
+    PopAction { // close
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: 8
-        anchors.rightMargin: 10
+        anchors.topMargin: 12
+        anchors.rightMargin: 14
         z: 1
-        width: 24; height: 24
-
-        Text {
-            anchors.centerIn: parent
-            // the glyph's ink sits high in its em box
-            anchors.verticalCenterOffset: 1
-            text: "✕"; color: Qt.alpha(Theme.text, 0.55)
-            font.pixelSize: 12
-        }
-        TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: root.wantsOut(true) }
+        flat: true; icon: "x"
+        onClicked: root.wantsOut(true)
     }
 
     Column {
@@ -142,21 +134,10 @@ Rectangle {
             visible: shownActions.length > 0
             Repeater {
                 model: parent.shownActions
-                Rectangle {
+                PopAction {
                     required property var modelData
-                    width: actionText.implicitWidth + 22; height: 26; radius: Theme.innerRadius
-                    color: actionHover.hovered ? Theme.overlay : Theme.clear(Theme.overlay)
-                    border.color: Qt.alpha(Theme.agent, 0.5)
-                    border.width: 1
-                    Behavior on color { ColorAnimation { duration: Theme.animDuration } }
-                    HoverHandler { id: actionHover }
-                    Text {
-                        id: actionText
-                        anchors.centerIn: parent
-                        text: parent.modelData.text
-                        color: Theme.agent; font.family: Theme.fontFamily; font.pixelSize: Theme.fs(12)
-                    }
-                    TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: root.actionChosen(parent.modelData) }
+                    text: modelData.text
+                    onClicked: root.actionChosen(modelData)
                 }
             }
         }

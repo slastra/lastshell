@@ -22,39 +22,16 @@ Overlay {
         ModalHeader {
             icon: "bell"; title: "Notifications"; showQuery: false
 
-            Rectangle { // clear all
+            PopAction { // clear all
                 visible: root.history.count > 0
                 anchors.right: parent.right
-                anchors.rightMargin: 14
+                anchors.rightMargin: 18
                 anchors.verticalCenter: parent.verticalCenter
-                width: clearRow.implicitWidth + 20
-                height: 28
-                radius: Theme.innerRadius
-                color: clearHover.hovered ? Qt.alpha(Theme.crit, 0.15) : Theme.clear(Qt.alpha(Theme.crit, 0.15))
-                border.color: Qt.alpha(Theme.crit, 0.5)
-                border.width: 1
-                Behavior on color { ColorAnimation { duration: Theme.animDuration } }
-                HoverHandler { id: clearHover }
-                Row {
-                    id: clearRow
-                    anchors.centerIn: parent
-                    spacing: 6
-                    LucideIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "trash-2"; font.pixelSize: 12
-                        color: Theme.crit
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "clear"
-                        color: Theme.crit; font.family: Theme.fontFamily; font.pixelSize: Theme.fs(12)
-                    }
-                }
-                TapHandler {
-                    onTapped: {
-                        for (let i = root.history.count - 1; i >= 0; i--)
-                            root.history.get(i).notif.dismiss()
-                    }
+                roomy: false
+                icon: "trash-2"; text: "Clear"; tone: Theme.crit
+                onClicked: {
+                    for (let i = root.history.count - 1; i >= 0; i--)
+                        root.history.get(i).notif.dismiss()
                 }
             }
         }
@@ -101,15 +78,15 @@ Overlay {
                     compact: true
                 }
 
-                Text { // per-row dismiss — fades rather than popping
+                PopAction { // per-row dismiss: fades rather than popping
                     opacity: rowHover.hovered ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.animDuration } }
                     anchors.right: parent.right
-                    anchors.rightMargin: 16
+                    anchors.rightMargin: 18
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "✕"; color: Qt.alpha(Theme.text, 0.5)
-                    font.pixelSize: 13
-                    TapHandler { enabled: rowHover.hovered; onTapped: row.notif.dismiss() }
+                    flat: true; icon: "x"
+                    enabled: rowHover.hovered
+                    onClicked: row.notif.dismiss()
                 }
 
                 Rectangle { // row divider
