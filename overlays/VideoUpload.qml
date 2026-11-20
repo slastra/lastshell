@@ -131,11 +131,9 @@ Overlay {
                     : root.message
             }
 
-            SliderTrack {
+            PopLevel { // the bar alone: the line above carries the percent
                 visible: root.phase === "uploading"
-                width: parent.width
                 frac: root.progress / 100
-                fill: Theme.agent
             }
 
             PopText {

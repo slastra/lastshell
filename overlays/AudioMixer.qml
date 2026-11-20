@@ -94,16 +94,11 @@ Overlay {
         width: parent.width
         height: root.rowH
 
-        Rectangle {
+        RowPlate { anchors.fill: parent; selected: row.selected }
+        MouseArea { // under the bar and mute: the pointer takes the cursor, the wheel steps 2%
             anchors.fill: parent
-            radius: Theme.innerRadius
-            color: row.selected ? Theme.overlay : Theme.clear(Theme.overlay)
-            border.width: Theme.hairline
-            border.color: row.selected ? Qt.alpha(Theme.accent, 0.8) : Theme.clear(Qt.alpha(Theme.accent, 0.8))
-            Behavior on border.color { ColorAnimation { duration: Theme.animDuration } }
-        }
-        MouseArea { // under the slider and mute: selects, wheel steps 2%
-            anchors.fill: parent
+            hoverEnabled: true
+            onPositionChanged: root.cursor = row.slot   // only real movement reports a position
             onPressed: root.cursor = row.slot
             onWheel: wheel => {
                 root.cursor = row.slot
@@ -125,64 +120,29 @@ Overlay {
             visible: row.iconSource === ""
             anchors.centerIn: icon
             name: row.glyph
-            font.pixelSize: 17
-            color: Qt.alpha(Theme.agent, row.muted ? 0.4 : 0.8)
+            size: 17
+            color: row.muted ? Theme.textMuted : Theme.neutral
         }
-
-        Column {
+        PopLevel { // the strip itself: who, how loud, the bar to drag
             x: 48
+            width: parent.width - x - 50
             anchors.verticalCenter: parent.verticalCenter
-            width: 176
-            spacing: 2
-            PopText {
-                width: parent.width
-                size: 14
-                elide: Text.ElideRight
-                color: row.muted ? Theme.textMuted : row.selected ? Theme.text : Qt.alpha(Theme.text, 0.8)
-                text: row.label
-            }
-            PopText {
-                visible: text !== ""
-                width: parent.width
-                size: 11
-                dim: 0.45
-                elide: Text.ElideRight
-                text: row.sublabel
-            }
-        }
-
-        SliderTrack {
-            x: 236
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - x - 104
+            name: row.sublabel !== "" ? `${row.label}  ·  ${row.sublabel}` : row.label
+            value: `${Math.round(row.vol * 100)}%`
+            tone: row.muted ? Theme.textMuted : Theme.text
+            fill: row.muted ? Theme.crit : Theme.info
             frac: row.vol
-            fill: row.muted ? Qt.alpha(Theme.crit, 0.6) : row.selected ? Theme.accent : Theme.info
             interactive: true
             onSeek: f => { root.cursor = row.slot; root.setVol(row.slot, f) }
         }
-
-        ValueText { // places itself on the row's center line
-            anchors.right: mute.left
-            anchors.rightMargin: 10
-            color: row.muted ? Theme.textMuted : Theme.text
-            text: `${Theme.pad(Math.round(row.vol * 100), 3)}%`
-        }
-
-        LucideIcon {
-            id: mute
+        PopAction {
+            flat: true
             anchors.right: parent.right
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
-            name: row.muted ? "volume-x" : "volume-2"
-            font.pixelSize: 16
-            color: row.muted ? Theme.crit : muteHit.containsMouse ? Theme.text : Theme.textFaint
-            MouseArea {
-                id: muteHit
-                anchors.fill: parent
-                anchors.margins: -6
-                hoverEnabled: true
-                onClicked: { root.cursor = row.slot; root.toggleMute(row.slot) }
-            }
+            icon: row.muted ? "volume-x" : "volume-2"
+            tone: row.muted ? Theme.crit : Theme.text
+            onClicked: { root.cursor = row.slot; root.toggleMute(row.slot) }
         }
     }
 

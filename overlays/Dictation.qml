@@ -185,16 +185,12 @@ Overlay {
                 Row {
                     visible: root.phase === "recording" || root.phase === "locating"
                     spacing: 14
-                    Rectangle {
+                    PopLevel { // no sweep: ~12 updates a second already read as motion
                         anchors.verticalCenter: parent.verticalCenter
                         width: body.width - clock.width - 14
-                        height: 8
-                        color: Theme.overlay
-                        Rectangle { // no Behavior: ~12 updates a second already read as motion
-                            width: Math.max(8, parent.width * root.level)
-                            height: parent.height
-                            color: root.level > 0.85 ? Theme.warn : Theme.ok
-                        }
+                        frac: root.level
+                        fill: root.level > 0.85 ? Theme.warn : Theme.ok
+                        sweep: 0
                     }
                     PopText {
                         id: clock

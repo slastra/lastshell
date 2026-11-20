@@ -5,6 +5,7 @@ ModalHeader 1.0 ModalHeader.qml
 ModalFooter 1.0 ModalFooter.qml
 TabSwitcher 1.0 TabSwitcher.qml
 Overlays 1.0 Overlays.qml
+Osd 1.0 Osd.qml
 VolumeOsd 1.0 VolumeOsd.qml
 NowPlayingToast 1.0 NowPlayingToast.qml
 BrightnessOsd 1.0 BrightnessOsd.qml

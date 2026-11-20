@@ -99,7 +99,7 @@ Overlay {
 
     // One setting: its name and current value on the left, the control on
     // the right. The row under the cursor carries the overlay fill.
-    component Setting: Rectangle {
+    component Setting: Item {
         id: setting
         property int index
         property string label
@@ -107,18 +107,17 @@ Overlay {
         default property alias control: slot.data
         width: parent.width
         height: 44
-        color: root.cursor === index ? Theme.overlay : Theme.clear(Theme.overlay)
-        Behavior on color { ColorAnimation { duration: Theme.animDuration } }
-        Rectangle { // the cursor's rule, as on an active bar item
-            visible: root.cursor === setting.index
-            width: 2; height: parent.height
-            color: Theme.accent
+        RowPlate {
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            selected: root.cursor === setting.index
         }
-        PopText { x: 18; anchors.verticalCenter: parent.verticalCenter; text: setting.label }
+        PopText { x: 18; anchors.verticalCenter: parent.verticalCenter; role: "row"; text: setting.label }
         PopText {
             x: 118
             anchors.verticalCenter: parent.verticalCenter
-            dim: 0.55
+            color: Theme.neutral
             text: setting.value
         }
         Item {
@@ -197,45 +196,42 @@ Overlay {
             bottomPadding: 8
 
             Setting {
-                index: 0; label: "radius"; value: `${root.radius} px`
-                SliderTrack {
+                index: 0; label: "Radius"; value: `${root.radius} px`
+                PopLevel {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width
                     frac: root.radius / root.top.radius
                     interactive: true
                     onSeek: f => root.setNumber("radius", f * root.top.radius)
                 }
             }
             Setting {
-                index: 1; label: "border"; value: `${root.border} px`
-                SliderTrack {
+                index: 1; label: "Border"; value: `${root.border} px`
+                PopLevel {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width
                     frac: root.border / root.top.border
                     interactive: true
                     onSeek: f => root.setNumber("border", f * root.top.border)
                 }
             }
             Setting {
-                index: 2; label: "primary"; value: root.accent
+                index: 2; label: "Primary"; value: root.accent
                 Swatches { role: "accent" }
             }
             Setting {
-                index: 3; label: "secondary"; value: root.secondary
+                index: 3; label: "Secondary"; value: root.secondary
                 Swatches { role: "secondary" }
             }
             Setting { // the pair by name, then a sample of each face: the mono, its sans
                 visible: root.fonts.length > 0
-                index: 4; label: "font"; value: root.font
+                index: 4; label: "Font"; value: root.font
                 Row {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 10
-                    LucideIcon {
+                    PopAction {
                         anchors.verticalCenter: parent.verticalCenter
-                        name: "chevron-left"; font.pixelSize: 14; color: Theme.textFaint
-                        MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
-                                    onClicked: { root.cursor = 4; root.step(-1) } }
+                        flat: true; icon: "chevron-left"
+                        onClicked: { root.cursor = 4; root.step(-1) }
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
@@ -251,11 +247,10 @@ Overlay {
                         color: Theme.secondary
                         text: "Sans Aa"
                     }
-                    LucideIcon {
+                    PopAction {
                         anchors.verticalCenter: parent.verticalCenter
-                        name: "chevron-right"; font.pixelSize: 14; color: Theme.textFaint
-                        MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
-                                    onClicked: { root.cursor = 4; root.step(1) } }
+                        flat: true; icon: "chevron-right"
+                        onClicked: { root.cursor = 4; root.step(1) }
                     }
                 }
             }

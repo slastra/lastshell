@@ -38,7 +38,6 @@ PopLevel 1.0 PopLevel.qml
 PopItem 1.0 PopItem.qml
 PopAction 1.0 PopAction.qml
 Badge 1.0 Badge.qml
-SliderTrack 1.0 SliderTrack.qml
 Calendar 1.0 Calendar.qml
 Sparkline 1.0 Sparkline.qml
 NetGraph 1.0 NetGraph.qml
