@@ -82,6 +82,7 @@ QtObject {
         "keyboard": "\ue284",
         "layout-grid": "\ue0ff",
         "x": "\ue1b2",
+        "circle": "\ue076",
         // deskwatch
         "activity": "\ue038",
         "shield-alert": "\ue1fe",

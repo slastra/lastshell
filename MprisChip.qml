@@ -56,64 +56,28 @@ Chip {
 
     Popout {
         owner: root
-
         sheetWidth: Theme.popM
-        title: "media"
-        status: Media.players.length === 1 ? "1 player" : `${Media.players.length} players`
-        tone: Media.playing.length > 0 ? Theme.ok : Theme.textMuted
-        note: "click: play or pause" + (Media.players.length > 1 ? "  ·  scroll: next player" : "")
+        title: "Media"
+        scroll: Media.players.length > 1 ? "next player" : ""
 
         Repeater {
             model: Media.players
-
-            Rectangle {
+            PopItem {
                 id: row
                 required property var modelData
-                readonly property bool current: modelData === root.player
-                // the hover fill bleeds past the sheet's text edge; the text stays on it
-                x: -6
-                width: parent.width + 12
-                height: rowText.implicitHeight + 10
-                color: rowMouse.containsMouse ? Theme.overlay : Theme.clear(Theme.overlay)
-                Behavior on color { ColorAnimation { duration: Theme.animDuration } }
-
-                RingIcon {
-                    id: glyph
-                    x: 6
-                    anchors.verticalCenter: parent.verticalCenter
-                    diameter: rowText.implicitHeight   // as tall as the two lines beside it
+                interactive: true
+                // the one the bar follows, when there is a choice
+                selected: Media.players.length > 1 && modelData === root.player
+                leading: RingIcon {
+                    diameter: 30
                     name: root.stateIcon(row.modelData)
-                    color: row.modelData.isPlaying ? Theme.accent : Theme.textMuted
+                    color: row.modelData.isPlaying ? Theme.accent : Theme.neutral
                 }
-                Column {
-                    id: rowText
-                    anchors.left: glyph.right
-                    anchors.leftMargin: 8
-                    anchors.right: parent.right
-                    anchors.rightMargin: 6
-                    anchors.verticalCenter: parent.verticalCenter
-                    PopText {
-                        width: parent.width
-                        elide: Text.ElideRight
-                        text: row.modelData.trackTitle || row.modelData.identity || "unknown"
-                        color: row.current ? Theme.accent : Theme.text
-                        font.italic: !row.modelData.isPlaying
-                    }
-                    PopText {
-                        width: parent.width
-                        elide: Text.ElideRight
-                        size: 12
-                        dim: 0.55
-                        text: [row.modelData.trackTitle ? row.modelData.trackArtist : "",
-                               row.modelData.identity].filter(x => x).join(" · ")
-                    }
-                }
-                MouseArea {
-                    id: rowMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: Media.pick(row.modelData)
-                }
+                title: modelData.trackTitle || modelData.identity || "Unknown"
+                italic: !modelData.isPlaying
+                subtitle: [modelData.trackTitle ? modelData.trackArtist : "",
+                           modelData.identity].filter(x => x).join("  ·  ")
+                onClicked: Media.pick(modelData)
             }
         }
     }

@@ -189,10 +189,13 @@ Singleton {
     readonly property int gap: 8          // between blocks
     readonly property int gapTight: 4     // inside a block: line, picture, caption
     readonly property int gapLoose: 12    // between the sections of a large panel
+    readonly property int gapWide: 24     // between the bare glyphs of a transport
+    readonly property int rowGap: 2       // between the plates of a list
     readonly property int barH: 6         // every level bar
     readonly property int barSlot: 14     // the room a bar sits in, which is what the pointer grabs
     readonly property int graphH: 56
     readonly property int iconS: 13       // a glyph in a line of body text
+    readonly property int iconL: 20       // a glyph standing in for an instrument
     // text by role, not by number (PopText.role). The last three are the
     // modal's: a list row, a header title, a typed query.
     readonly property var type: ({ title: 14, body: 13, meta: 12, note: 11, row: 15, head: 16, input: 17 })

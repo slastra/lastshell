@@ -60,99 +60,66 @@ Chip {
         }
 
         sheetWidth: Theme.popM
-        title: "deskpresence"
-        status: root.stale ? "sensor silent"
-            : Presence.holdUntil > 0 ? "held awake"
-            : Presence.input === "away" ? "away, no input for 1 h"
-            : Presence.paused ? "paused"
-            : Presence.present ? "present" : "away"
+        title: "Presence"
+        status: root.stale ? "Sensor silent"
+            : Presence.paused ? "Paused"
+            : Presence.input === "away" ? "Away  ·  no input for 1 h"
+            : Presence.present ? "Present" : "Away"
         tone: root.tone
-        note: "click: live view  ·  right-click: " + (Presence.paused ? "resume" : "pause")
+        click: "live view"
+        rightClick: Presence.paused ? "resume" : "pause"
 
         PopText {
             visible: root.stale
             width: parent.width
             wrapMode: Text.WordWrap
+            role: "meta"
+            color: Theme.crit
             text: `No frames from the ${Host.desk ? "LD2410C" : "presence sensor"}. Keyboard and mouse idle decides the screen alone.`
-            color: Qt.alpha(Theme.crit, 0.9)
-            size: 12
         }
 
         // gate energy is the radar's; the laptop's ToF sensor has none
-        PresenceGraph { width: parent.width; height: 56; live: pop.showing; visible: Host.desk }
-        PopNote {
+        PopReading {
             visible: Host.desk
-            text: `near-gate moving energy, 60 s  ·  present ≥ ${Presence.threshold}`
+            caption: `near-gate moving energy, 60 s  ·  present ≥ ${Presence.threshold}`
+            PresenceGraph { width: parent.width; height: Theme.graphH; live: pop.showing }
         }
 
-        KeyValueRow { key: "for"; value: root.held() }
-        KeyValueRow { key: "input"; value: Presence.input === "unknown" ? "unknown (hypridle not running)" : (Presence.input || "?") }
-        KeyValueRow { key: Host.desk ? "tv" : "screen"; value: Presence.busy ? `${Presence.tv || "?"} (switching)` : (Presence.tv || "unknown") }
-        KeyValueRow { key: "target"; value: Presence.state === 0 ? "none" : `${Presence.stateWord} at ${Presence.distance} cm` }
+        KeyValueRow { key: "For"; value: root.held() }
+        KeyValueRow { key: "Input"; value: Presence.input === "unknown" ? "unknown (hypridle not running)" : (Presence.input || "?") }
+        KeyValueRow { key: Host.desk ? "TV" : "Screen"; value: Presence.busy ? `${Presence.tv || "?"} (switching)` : (Presence.tv || "unknown") }
+        KeyValueRow { key: "Target"; value: Presence.state === 0 ? "none" : `${Presence.stateWord} at ${Presence.distance} cm` }
 
-        // divider, then the controls
         Divider { width: parent.width }
 
         PopSwitch {
             visible: Host.desk   // the office light is the desk's
-            icon: Presence.lightFollow ? "lightbulb" : "lightbulb-off"
+            label: "Light follows"
             on: Presence.lightFollow
-            label: "office light"
-            word: on ? "follows" : "manual"
             onClicked: Presence.toggleLight()
         }
         PopSwitch {
-            icon: Presence.audioFollow ? "volume-2" : "volume-x"
+            label: "Audio fades"
             on: Presence.audioFollow
-            label: "audio"
-            word: on ? "fades" : "manual"
             onClicked: Presence.toggleAudio()
         }
         // away timer: how long the desk must read empty before the TV
         // goes off, 10 s to 30 min. Longer for a film night, when sitting
         // still reads as gone; shorter when the OLED matters more.
-        Item {
-            width: parent.width
-            height: 28
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 8
-                LucideIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: "timer"
-                    color: Theme.textMuted
-                }
-                PopText { anchors.verticalCenter: parent.verticalCenter; text: "away after" }
-            }
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.right: parent.right
-                spacing: 8
-                PopText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: 12
-                    dim: 0.55
-                    text: Presence.absenceSecs >= 60
-                        ? `${Math.floor(Presence.absenceSecs / 60)}m${Presence.absenceSecs % 60 ? " " + Presence.absenceSecs % 60 + "s" : ""}`
-                        : `${Presence.absenceSecs}s`
-                }
-                SliderTrack {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 110
-                    frac: (Presence.absenceSecs - Presence.absenceMin) / (Presence.absenceMax - Presence.absenceMin)
-                    interactive: true
-                    onSeek: f => Presence.setAbsence(Presence.absenceMin + f * (Presence.absenceMax - Presence.absenceMin))
-                }
-            }
+        PopLevel {
+            name: "Away after"
+            value: Presence.absenceSecs >= 60
+                ? `${Math.floor(Presence.absenceSecs / 60)} m${Presence.absenceSecs % 60 ? " " + Presence.absenceSecs % 60 + " s" : ""}`
+                : `${Presence.absenceSecs} s`
+            frac: (Presence.absenceSecs - Presence.absenceMin) / (Presence.absenceMax - Presence.absenceMin)
+            interactive: true
+            onSeek: f => Presence.setAbsence(Presence.absenceMin + f * (Presence.absenceMax - Presence.absenceMin))
         }
-
         PopSwitch {
-            icon: "coffee"
-            on: Presence.holdUntil > 0
-            label: "keep awake"
+            label: "Keep awake"
             word: on ? `${root.holdLeft()} left` : "30 min"
+            on: Presence.holdUntil > 0
             onClicked: Presence.hold(on ? 0 : 30)
         }
-
     }
 }

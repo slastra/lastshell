@@ -26,10 +26,10 @@ Chip {
     // meaning in the same card was one too many.
     function levelLabel(lvl) {
         switch (lvl) {
-        case "crit": return "critical"
-        case "high": return "high"
-        case "watch": return "attention"
-        default: return "low"
+        case "crit": return "Critical"
+        case "high": return "High"
+        case "watch": return "Attention"
+        default: return "Low"
         }
     }
 
@@ -72,100 +72,56 @@ Chip {
 
     Popout {
         owner: root
-
         sheetWidth: Theme.popL
-        title: "deskwatch"
-        note: [
-            "click: full status",
-            Deskwatch.presence ? `presence ${Deskwatch.presence}` : "",
-            `${Deskwatch.evalsLastHour} evals/h`,
-            `gateway ${Deskwatch.age}s ago`,
-        ].filter(s => s).join("  ·  ")
-        status: Deskwatch.stale ? "stale snapshot"
-            : !Deskwatch.tailUp ? "gateway tail down"
-            : root.bad ? root.levelLabel(Deskwatch.level) : "all clear"
+        title: "Deskwatch"
+        status: Deskwatch.stale ? "Stale"
+            : !Deskwatch.tailUp ? "Gateway tail down"
+            : root.bad ? root.levelLabel(Deskwatch.level) : "All clear"
         tone: root.tone
+        click: "full status"
 
         Repeater {
             model: Deskwatch.bad
-            Column {
+            PopItem {
+                id: flag
                 required property var modelData
-                width: parent.width
-                spacing: 2
-                Row {
-                    spacing: 6
-                    LucideIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: root.levelIcon(modelData.level)
-                        color: root.levelTone(modelData.level)
-                        font.pixelSize: 13
-                    }
-                    PopText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: modelData.key
-                        color: root.levelTone(modelData.level)
-                        size: 13
-                    }
-                }
-                PopText {
+                icon: root.levelIcon(modelData.level)
+                iconTone: root.levelTone(modelData.level)
+                tone: root.levelTone(modelData.level)
+                title: modelData.key
+                subtitle: modelData.detail
+                subtitleLines: 0
+                PopText { // the command that would fix it
+                    visible: (flag.modelData.fix ?? "") !== ""
+                    height: visible ? implicitHeight : 0
                     width: parent.width
-                    text: modelData.detail
-                    wrapMode: Text.WordWrap
-                    dim: 0.85
-                    size: 13
-                }
-                PopText {
-                    visible: (modelData.fix ?? "") !== ""
-                    width: parent.width
-                    text: `$ ${modelData.fix}`
+                    role: "meta"
+                    color: Theme.ok
                     wrapMode: Text.WrapAnywhere
-                    color: Qt.alpha(Theme.ok, 0.8)
-                    size: 12
+                    text: `$ ${flag.modelData.fix}`
                 }
             }
         }
 
-        Divider { width: parent.width; visible: Deskwatch.verdicts.length > 0 }
+        Divider { width: parent.width; visible: Deskwatch.verdicts.length > 0 && Deskwatch.bad.length > 0 }
 
         Repeater {
             model: Deskwatch.verdicts.slice(0, 3)
-            Column {
+            // Verdicts use the same glyph language as the flags:
+            // escalate is a siren, watch an eye, benign a check.
+            PopItem {
                 required property var modelData
-                width: parent.width
-                spacing: 1
-                // Verdicts use the same glyph language as the flags:
-                // escalate is a siren, watch an eye, benign a check.
-                Row {
-                    width: parent.width
-                    spacing: 6
-                    readonly property color vtone:
-                        modelData.verdict === "benign" ? Theme.text
-                      : modelData.verdict === "watch" ? Theme.warn : Theme.crit
-                    LucideIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: modelData.verdict === "benign" ? "check"
-                            : modelData.verdict === "watch" ? "eye" : "siren"
-                        color: parent.vtone
-                        font.pixelSize: 12
-                    }
-                    PopText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 18
-                        elide: Text.ElideMiddle
-                        text: modelData.gkey.split("|").slice(0, 2).join(" ")
-                        color: parent.vtone
-                        size: 12
-                    }
-                }
-                PopText {
-                    width: parent.width
-                    text: modelData.reason
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
-                    dim: 0.55
-                    size: 12
-                }
+                readonly property color vtone:
+                    modelData.verdict === "benign" ? Theme.text
+                  : modelData.verdict === "watch" ? Theme.warn : Theme.crit
+                icon: modelData.verdict === "benign" ? "check"
+                    : modelData.verdict === "watch" ? "eye" : "siren"
+                iconTone: vtone
+                tone: vtone
+                title: modelData.gkey.split("|").slice(0, 2).join(" ")
+                titleElide: Text.ElideMiddle
+                subtitle: modelData.reason
+                subtitleLines: 2
             }
         }
     }

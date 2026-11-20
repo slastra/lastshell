@@ -19,7 +19,7 @@ Item {
     id: root
     property string icon: ""
     property color iconTone: Theme.neutral
-    property alias leading: lead.data
+    property alias leading: leadSlot.data
     property string title: ""
     property color tone: Theme.text
     property int titleLines: 1
@@ -36,6 +36,7 @@ Item {
     // how far the plate reaches past the text on each side, so the text
     // itself stays on the sheet's edge; 0 inside a clipped list
     property int bleed: 6
+    readonly property int pad: bleed > 0 ? 0 : Theme.gap
     property bool roomy: Theme.roomyOf(root)
     readonly property bool hovered: hover.hovered
     signal clicked()
@@ -60,12 +61,16 @@ Item {
 
         Item {
             id: lead
+            x: root.pad
             // a mark no taller than the title sits on the title's line; a
             // taller one (a ring beside two lines) centers on the text
-            y: Math.round(words.y + (height <= name.height ? (name.height - height) / 2 : (words.height - height) / 2))
-            width: childrenRect.width
-            height: childrenRect.height
+            y: Math.round(words.y + (height <= name.height * 1.5 ? (name.height - height) / 2 : (words.height - height) / 2))
+            // the icon when one is named, else whatever `leading` holds
+            width: root.icon !== "" ? glyph.implicitWidth : leadSlot.childrenRect.width
+            height: root.icon !== "" ? glyph.implicitHeight : leadSlot.childrenRect.height
+            Item { id: leadSlot }
             LucideIcon {
+                id: glyph
                 visible: root.icon !== ""
                 name: root.icon
                 size: root.roomy ? 15 : Theme.iconS
@@ -74,8 +79,8 @@ Item {
         }
         Column {
             id: words
-            x: lead.width > 0 ? lead.width + Theme.gap : 0
-            width: head.width - x - (tail.width > 0 ? tail.width + Theme.gap : 0)
+            x: root.pad + (lead.width > 0 ? lead.width + Theme.gap : 0)
+            width: head.width - x - root.pad - (tail.width > 0 ? tail.width + Theme.gap : 0)
             anchors.verticalCenter: parent.verticalCenter
             PopText {
                 id: name
@@ -104,6 +109,7 @@ Item {
         Row {
             id: tail
             anchors.right: parent.right
+            anchors.rightMargin: root.pad
             // on the title's line, whatever hangs under it
             y: Math.round(words.y + (name.height - height) / 2)
             spacing: Theme.gap

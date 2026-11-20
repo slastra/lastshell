@@ -32,7 +32,6 @@ PopoutHeader 1.0 PopoutHeader.qml
 KeyValueRow 1.0 KeyValueRow.qml
 PopNote 1.0 PopNote.qml
 PopSwitch 1.0 PopSwitch.qml
-PopMeter 1.0 PopMeter.qml
 RowPlate 1.0 RowPlate.qml
 PopReading 1.0 PopReading.qml
 PopLevel 1.0 PopLevel.qml
@@ -63,6 +62,7 @@ DeskwatchChip 1.0 DeskwatchChip.qml
 singleton Deskwatch 1.0 services/Deskwatch.qml
 RadarChip 1.0 RadarChip.qml
 ThreatRibbon 1.0 ThreatRibbon.qml
+StormMap 1.0 StormMap.qml
 TorSpark 1.0 TorSpark.qml
 singleton Radar 1.0 services/Radar.qml
 SyncedList 1.0 SyncedList.qml
@@ -81,6 +81,7 @@ singleton Voice 1.0 services/Voice.qml
 VoiceChip 1.0 VoiceChip.qml
 VoicePicker 1.0 VoicePicker.qml
 VoiceMark 1.0 VoiceMark.qml
+VoiceNow 1.0 VoiceNow.qml
 SectionLabel 1.0 SectionLabel.qml
 Segmented 1.0 Segmented.qml
 EngineProcess 1.0 EngineProcess.qml
