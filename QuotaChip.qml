@@ -72,7 +72,7 @@ Chip {
             visible: root.shown.id !== "5h" && root.shown.id !== "wk"
             anchors.verticalCenter: parent.verticalCenter
             size: 12
-            dim: 0.5
+            color: Theme.neutral
             text: root.shown.id
         }
     }

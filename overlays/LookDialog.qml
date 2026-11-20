@@ -161,7 +161,7 @@ Overlay {
                     x: 22
                     anchors.verticalCenter: parent.verticalCenter
                     size: 12
-                    dim: chip.picked ? 1 : 0.55
+                    color: chip.picked ? Theme.text : Theme.neutral
                     text: "auto"
                 }
                 MouseArea {

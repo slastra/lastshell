@@ -100,7 +100,7 @@ Overlay {
                     visible: root.src === ""
                     spacing: 8
                     LucideIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "radar"; color: Theme.textFaint; font.pixelSize: 28 }
-                    PopText { text: "no imagery yet: the renderer runs while storms are near"; dim: 0.5 }
+                    PopText { text: "no imagery yet: the renderer runs while storms are near"; color: Theme.neutral }
                 }
             }
 

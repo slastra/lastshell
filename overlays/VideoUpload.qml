@@ -122,8 +122,8 @@ Overlay {
                 size: 14
                 color: root.phase === "error" ? Theme.crit
                      : root.phase === "done" ? Theme.ok
+                     : root.phase === "ask" && root.title === "" ? Theme.neutral
                      : Theme.text
-                dim: root.phase === "ask" && root.title === "" ? 0.55 : 1
                 text: root.phase === "ask"
                         ? (root.title === "" ? "title: " + root.fileName : "for clients, unlisted, not indexed")
                     : root.phase === "uploading" ? (root.progress < 100 ? "uploading… " + root.progress + "%" : "finishing…")
@@ -139,7 +139,7 @@ Overlay {
             PopText {
                 visible: root.phase === "done"
                 size: 12
-                dim: 0.5
+                color: Theme.neutral
                 width: parent.width
                 elide: Text.ElideRight
                 text: "link copied · plays once the server finishes encoding"

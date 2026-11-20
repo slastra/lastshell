@@ -50,7 +50,7 @@ Item {
             PopText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "min"
-                dim: 0.55
+                color: Theme.neutral
                 size: 11
             }
         }
@@ -82,7 +82,7 @@ Item {
             PopText {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                dim: 0.65
+                color: Theme.neutral
                 size: 12
                 // under a warning the headline is the warning, so the track
                 // moves down here; otherwise the headline is the track

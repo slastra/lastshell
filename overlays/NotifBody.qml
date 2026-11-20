@@ -60,7 +60,7 @@ Column {
     PopText {
         // StyledText folds a newline into a space; senders mean a line break
         text: body.replace(/\n/g, "<br/>")
-        dim: compact ? 0.65 : 0.75
+        color: Theme.neutral
         size: compact ? 12 : 13
         width: parent.width; wrapMode: Text.Wrap
         maximumLineCount: compact ? 2 : 3

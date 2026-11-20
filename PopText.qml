@@ -1,12 +1,11 @@
 import QtQuick
 
-// Body text for popouts, tips and menus: shell text at a given size,
-// Theme.text or a dimmed alpha of it. Toned text overrides `color`.
-// `role` is how a body sets a size: title, body, meta (Theme.type).
+// Text in a popout, a modal, a tip or a menu. `role` sets its size: title,
+// body, meta, note, and the modal's row, head and input (Theme.type). Its
+// color is Theme.text unless set: Theme.neutral for a key or a subtitle,
+// Theme.textMuted for what is off, Theme.subdued for small print.
 ShellText {
     property string role: "body"
     size: Theme.type[role] ?? 13
     font.bold: role === "title" || role === "head"
-    property real dim: 1     // 1 = full Theme.text; < 1 = Qt.alpha(Theme.text, dim)
-    color: dim < 1 ? Qt.alpha(Theme.text, dim) : Theme.text
 }

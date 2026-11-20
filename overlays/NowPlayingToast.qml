@@ -141,7 +141,7 @@ PanelWindow {
                 visible: text !== ""
                 width: parent.width
                 size: 12
-                dim: 0.5
+                color: Theme.neutral
                 elide: Text.ElideRight
                 text: root.album
             }

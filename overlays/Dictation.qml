@@ -166,7 +166,7 @@ Overlay {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, 300)
                 elide: Text.ElideRight
-                size: 12; dim: 0.5
+                size: 12; color: Theme.neutral
                 text: root.target.cls ? `→ ${root.target.cls}${root.target.title ? "  ·  " + root.target.title : ""}` : ""
             }
         }
@@ -195,13 +195,13 @@ Overlay {
                     PopText {
                         id: clock
                         anchors.verticalCenter: parent.verticalCenter
-                        size: 13; dim: 0.6
+                        size: 13; color: Theme.neutral
                         text: `${Math.floor(root.secs / 60)}:${String(Math.floor(root.secs % 60)).padStart(2, "0")}`
                     }
                 }
                 PopText {
                     visible: root.phase === "recording" || root.phase === "locating"
-                    size: 14; dim: 0.5
+                    size: 14; color: Theme.neutral
                     text: root.phase === "locating" ? "starting…" : "listening…"
                 }
 
@@ -215,7 +215,7 @@ Overlay {
                     visible: root.phase === "cleaning" && root.raw !== ""
                     width: body.width
                     wrapMode: Text.Wrap
-                    size: 14; dim: 0.45
+                    size: 14; color: Theme.textMuted
                     text: root.raw
                 }
 

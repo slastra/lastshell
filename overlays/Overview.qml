@@ -472,7 +472,7 @@ Overlay {
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight
                                     size: 11
-                                    dim: 0.7
+                                    color: Theme.neutral
                                     visible: win.height > 70 && win.width > 90
                                     text: slot.client?.title ?? ""
                                 }
