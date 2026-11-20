@@ -3,6 +3,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
 // Workspace overview: every workspace as a miniature of its monitor, its
 // windows drawn where they are. Click or Return goes to a workspace or a
@@ -564,7 +565,8 @@ Overlay {
         }
 
         ModalFooter {
-            hint: "←→ workspace   tab window   ↵ go   1–9 jump   drag or shift ←→ move   esc close"
+            hints: [Hints.adjust("workspace"), Hints.enter("go"), Hints.tab("window"), Hints.key(Hints.digits(1, 9), "jump"),
+                    Hints.key("drag or ⇧←→", "move"), Hints.esc()]
             count: root.clients.length === 1 ? "1 window" : `${root.clients.length} windows`
         }
     }

@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import QtQuick
 import ".."  // root module: Theme, Audio and friends
+import "Hints.js" as Hints
 
 // Per-app volume (Super+Shift+A), the picker's sibling: the default output
 // on top, then one row per playback stream. A stream is a row, not an app,
@@ -268,7 +269,7 @@ Overlay {
         }
 
         ModalFooter {
-            hint: "↑↓ select   ←→ volume   m mute   esc close"
+            hints: [Hints.move(), Hints.adjust("volume"), Hints.key("m", "mute"), Hints.esc()]
             count: `${root.streams.length} ${root.streams.length === 1 ? "stream" : "streams"}`
         }
     }

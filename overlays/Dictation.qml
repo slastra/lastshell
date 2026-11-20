@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
 // Voice dictation (Super+X; Shift+Super+X also presses Return after the
 // paste, to send a chat message or a Claude prompt; scripts/dictate.py is
@@ -205,14 +206,14 @@ Overlay {
                 PopText {
                     visible: root.phase === "recording" || root.phase === "locating"
                     size: 14; dim: 0.5
-                    text: root.phase === "locating" ? "Starting…" : "Listening…"
+                    text: root.phase === "locating" ? "starting…" : "listening…"
                 }
 
                 // working
                 PopText {
                     visible: root.busy
                     size: 14; color: Theme.agent
-                    text: root.phase === "transcribing" ? "Transcribing…" : "Cleaning up…"
+                    text: root.phase === "transcribing" ? "transcribing…" : "cleaning up…"
                 }
                 PopText { // the raw words while cleanup runs
                     visible: root.phase === "cleaning" && root.raw !== ""
@@ -257,16 +258,15 @@ Overlay {
         }
 
         ModalFooter {
-            hint: ({
-                locating: "esc cancel",
-                recording: "↵ stop   esc cancel",
-                transcribing: "esc close",
-                cleaning: "esc close",
-                review: root.submit
-                    ? "↵ paste & send   ⇧↵ copy   ⇥ raw   r again   ⇧r rewrite   esc discard"
-                    : "↵ paste   ⇧↵ copy   ⇥ raw   r again   ⇧r rewrite   esc discard",
-                error: "r record again   t retry   esc close",
-            })[root.phase] ?? ""
+            hints: ({
+                locating: [Hints.esc("cancel")],
+                recording: [Hints.enter("stop"), Hints.esc("cancel")],
+                transcribing: [Hints.esc()],
+                cleaning: [Hints.esc()],
+                review: [Hints.enter(root.submit ? "paste and send" : "paste"), Hints.shiftEnter("copy"), Hints.tab("raw"),
+                         Hints.key("r", "again"), Hints.key("⇧r", "rewrite"), Hints.esc("discard")],
+                error: [Hints.key("r", "record again"), Hints.key("t", "retry"), Hints.esc()],
+            })[root.phase] ?? []
             count: root.phase === "review" ? `${root.shown.split(/\s+/).filter(w => w).length} words` : ""
         }
     }

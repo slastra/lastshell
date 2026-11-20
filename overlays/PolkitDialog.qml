@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
 // The polkit prompt: lastshell is the session's authentication agent
 // (PolkitAgent lives in Overlays), and this is its face. Open while a
@@ -278,7 +279,7 @@ Overlay {
         }
 
         ModalFooter {
-            hint: "enter submit   esc cancel" + (root.flow?.identities.length > 1 ? "   tab user" : "")
+            hints: [Hints.enter("submit"), root.flow?.identities.length > 1 ? Hints.tab("user") : null, Hints.esc("cancel")]
             count: root.flow?.actionId ?? ""
         }
     }

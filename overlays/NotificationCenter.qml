@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
 // Notification history (SUPER+N, replaces the broken rofi mako-history
 // bind). Reads the popup stack's history model: everything not yet
@@ -139,6 +140,6 @@ Overlay {
             }
         }
 
-        ModalFooter { hint: "esc close"; count: `${root.history.count}` }
+        ModalFooter { hints: [Hints.esc()]; count: root.history.count === 1 ? "1 notification" : `${root.history.count} notifications` }
     }
 }

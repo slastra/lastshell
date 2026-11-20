@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
 // Full storm view (SUPER+Shift+R, or click the radar chip). An instrument,
 // not a dashboard: the map pane on the left at the renderer's own aspect,
@@ -222,7 +223,7 @@ Overlay {
         }
 
         ModalFooter {
-            hint: "1-4 or ←→ pane   esc close"
+            hints: [Hints.adjust("pane", Hints.digits(1, 4)), Hints.esc()]
             count: [
                 Radar.payload.valid ? `ProbSevere ${Radar.clock(Radar.payload.valid)}` : "",
                 Radar.images.scan ? `${Radar.payload.radar ?? ""} ${Radar.images.scan}` : "",

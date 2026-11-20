@@ -12,6 +12,8 @@ SearchOverlay {
 
     typeIcon: "rocket"
 
+    noun: "windows and apps"
+
     property var windows: []
 
     // Browser windows are left out: the tab switcher (SUPER+W) already

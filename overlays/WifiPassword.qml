@@ -1,5 +1,6 @@
 import QtQuick
 import ".."  // root module: Wifi, Theme
+import "Hints.js" as Hints
 
 // Passphrase for a Wi-Fi network: a new secured one picked in WifiPicker, or
 // iwd asking through the agent. Typed text is only ever drawn as dots and
@@ -77,7 +78,7 @@ Overlay {
         }
 
         ModalFooter {
-            hint: root.joining ? "esc close" : "↵ join   esc cancel"
+            hints: root.joining ? [Hints.esc()] : [Hints.enter("join"), Hints.esc("cancel")]
         }
     }
 }

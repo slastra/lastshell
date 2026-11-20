@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import ".."  // root module: Theme and friends
+import "Hints.js" as Hints
 
 // "Upload this recording?" — offered by capture.sh after a screen recording
 // stops (IPC: overlays offerUpload <path>). ↵ uploads to
@@ -148,10 +149,10 @@ Overlay {
         }
 
         ModalFooter {
-            hint: root.phase === "ask" ? "type a title   ↵ upload   esc keep local"
-                : root.phase === "uploading" ? "esc hide (keeps uploading)"
-                : root.phase === "done" ? "↵ open   esc close"
-                : "↵ retry   esc close"
+            hints: root.phase === "ask" ? [Hints.key("type", "a title"), Hints.enter("upload"), Hints.esc("keep local")]
+                : root.phase === "uploading" ? [Hints.esc("hide, keeps uploading")]
+                : root.phase === "done" ? [Hints.enter("open"), Hints.esc()]
+                : [Hints.enter("retry"), Hints.esc()]
             count: root.phase === "ask" ? root.fileName : ""
         }
     }

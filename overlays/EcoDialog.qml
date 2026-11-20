@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Services.UPower
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
 // Eco mode control (laptop). eco.sh stays the engine — it saves and
 // restores the prior profile, Bluetooth and keyboard light — so this only
@@ -218,8 +219,8 @@ Overlay {
         }
 
         ModalFooter {
-            hint: "space toggle   1–3 ←→ profile   esc close"
-            count: root.busy ? "applying…" : ""
+            hints: [Hints.key("space", "toggle"), Hints.adjust("profile", Hints.digits(1, 3)), Hints.esc()]
+            status: root.busy ? "applying…" : ""
         }
     }
 }

@@ -12,6 +12,10 @@ SearchOverlay {
     id: root
 
     typeIcon: "clipboard-list"
+
+    noun: "clips"
+
+    enterVerb: "paste"
     visibleRows: 12
 
     property var entries: []

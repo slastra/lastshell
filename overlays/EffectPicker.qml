@@ -10,6 +10,10 @@ SearchOverlay {
     id: root
 
     typeIcon: "wand-sparkles"
+
+    noun: "effects"
+
+    enterVerb: "apply"
     visibleRows: 12
 
     property var effects: []

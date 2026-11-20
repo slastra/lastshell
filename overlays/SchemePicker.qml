@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
 // Color scheme picker, over `tint` (~/Projects/Python/tint): every Gogh
 // scheme and your own, each with its colors. The scheme under the cursor
@@ -14,7 +15,11 @@ SearchOverlay {
     typeIcon: "palette"
     visibleRows: 12
     backdrop: 0.3
-    hint: "tab dark / light   ↑↓ preview   ↵ apply   esc keep " + (original || "current")
+    moveVerb: "preview"
+    enterVerb: "apply"
+    escVerb: "keep " + (original || "current")
+    extraHints: [Hints.tab("dark / light")]
+    noun: "schemes"
 
     // every scheme, or only the dark or the light ones (by background)
     readonly property var kinds: [null, true, false]

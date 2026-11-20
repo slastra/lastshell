@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
 // The popout gallery: every popout the bars own, pinned open side by side
 // on the black they float over, so a change to a shared part or a token
@@ -149,7 +150,7 @@ Overlay {
         }
 
         ModalFooter {
-            hint: "↑↓ scroll   esc close"
+            hints: [Hints.move("scroll"), Hints.esc()]
             count: `${root.shown.length} popouts  ·  live`
         }
     }

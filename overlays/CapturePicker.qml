@@ -15,6 +15,10 @@ SearchOverlay {
     id: root
 
     typeIcon: "camera"
+
+    noun: "modes"
+
+    enterVerb: "start"
     visibleRows: 8
 
     readonly property string script:

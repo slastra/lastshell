@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import ".."  // root module: Theme and friends
+import "Hints.js" as Hints
 
 // Fuzzy browser-tab switcher. Unlike the bar's strip — which is
 // deliberately workspace-filtered (show what you can see) — the modal is
@@ -11,7 +12,8 @@ SearchOverlay {
     id: root
 
     typeIcon: "app-window"
-    hint: "↑↓ navigate   ↵ open   del close tab   esc close"
+    extraHints: [Hints.key("del", "close tab")]
+    noun: "tabs"
     property var raw: []
     // LASTSHELL_TABSTRIP points the modal at a stand-in for harness runs,
     // where Delete must not reach real browser tabs.

@@ -9,6 +9,10 @@ SearchOverlay {
     id: root
 
     typeIcon: "volume-2"
+
+    noun: "outputs"
+
+    enterVerb: "switch"
     visibleRows: 10
 
     // Track the raw sink list, NOT the deduped one below. The tracker's object

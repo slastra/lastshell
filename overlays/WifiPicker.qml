@@ -11,7 +11,9 @@ SearchOverlay {
 
     typeIcon: "wifi"
     visibleRows: 10
-    hint: Wifi.scanning ? "scanning…   ↵ connect   esc close" : "↑↓ navigate   ↵ connect   esc close"
+    enterVerb: "connect"
+    status: Wifi.scanning ? "scanning…" : ""
+    noun: "networks"
 
     onOpenChanged: {
         Wifi.pickerOpen = open

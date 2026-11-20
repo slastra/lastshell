@@ -1,10 +1,15 @@
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
-// The seam and 32 px band at the bottom of a modal: key hints left and a
-// count right, both in the subdued gray.
+// The seam and 32 px band at the bottom of a modal. Left: what the modal is
+// doing right now, if anything (`status`: "scanning…"), then its keys
+// (`hints`, from Hints.js). Right: a count with its noun. The key is in the
+// text color and what it does in the small-print gray.
 Item {
-    property string hint
+    id: root
+    property var hints: []
+    property string status: ""
     property string count: ""
 
     width: parent.width
@@ -19,21 +24,34 @@ Item {
         bottomRightRadius: Theme.bandRadius
         color: Qt.alpha(Theme.overlay, 0.55)
 
-        PopText {
+        Row {
             anchors.left: parent.left
             anchors.leftMargin: 18
             anchors.verticalCenter: parent.verticalCenter
-            size: 12
-            color: Theme.subdued
-            text: parent.parent.hint
+            spacing: Theme.gapLoose + 2
+            PopText {
+                visible: root.status !== ""
+                role: "meta"
+                color: Theme.accent
+                text: root.status
+            }
+            Repeater {
+                model: Hints.ordered(root.hints)
+                Row {
+                    required property var modelData
+                    spacing: 5
+                    PopText { role: "meta"; color: Theme.text; text: parent.modelData.keys }
+                    PopText { role: "meta"; color: Theme.subdued; text: parent.modelData.does }
+                }
+            }
         }
         PopText {
             anchors.right: parent.right
             anchors.rightMargin: 18
             anchors.verticalCenter: parent.verticalCenter
-            size: 12
+            role: "meta"
             color: Theme.subdued
-            text: parent.parent.count
+            text: root.count
         }
     }
 }

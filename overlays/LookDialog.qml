@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
 // The look: the choices that sit on top of whatever color scheme is
 // applied. Corner radius and border thickness for everything that draws a
@@ -261,7 +262,7 @@ Overlay {
         }
 
         ModalFooter {
-            hint: "↑↓ setting   ←→ change   esc close"
+            hints: [Hints.move(), Hints.adjust(), Hints.esc()]
             count: root.info.scheme ?? ""
         }
     }

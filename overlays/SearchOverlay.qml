@@ -1,6 +1,7 @@
 import QtQuick
 import ".."  // root module: Theme and friends
 import "Fuzzy.js" as Fuzzy
+import "Hints.js" as Hints
 
 // Shared switcher/launcher chrome, cut into three sections:
 //   header  identity icon + the query (fixed caret, no placeholder ghost)
@@ -13,7 +14,14 @@ Overlay {
     property string query: ""
     property string typeIcon: "search"   // lucide name marking what this modal is
     property int visibleRows: 12         // viewport height; matches beyond it scroll
-    property string hint: "↑↓ navigate   ↵ open   esc close"
+    // the footer: what moving, Enter and Esc do here, any keys beyond those
+    // (Hints.js), and what the list is busy doing
+    property string moveVerb: "select"
+    property string enterVerb: "open"
+    property string escVerb: "close"
+    property var extraHints: []
+    property string status: ""
+    property string noun: "items"       // what the count counts
     // Optional scopes: named subsets of the list ([{ label, count }]), shown
     // in the header. With any, Tab steps through them instead of down the
     // list; the caller narrows `items` to the one at `scope`.
@@ -287,8 +295,9 @@ Overlay {
         }
 
         ModalFooter {
-            hint: root.hint
-            count: root.query === "" ? `${root.items.length}` : `${root.filtered.length}/${root.items.length}`
+            status: root.status
+            hints: [Hints.move(root.moveVerb), Hints.enter(root.enterVerb)].concat(root.extraHints, [Hints.esc(root.escVerb)])
+            count: (root.query === "" ? `${root.items.length}` : `${root.filtered.length} of ${root.items.length}`) + " " + root.noun
         }
     }
 }

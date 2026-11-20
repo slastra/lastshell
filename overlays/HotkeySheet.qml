@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import ".."  // root module
+import "Hints.js" as Hints
 
 // Hotkey cheatsheet (SUPER+/, the last rofi surface). Data comes from
 // scripts/hotkeys.py --json — the same live binds.lua parse the rofi sheet used,
@@ -138,6 +139,6 @@ Overlay {
             }
         }
 
-        ModalFooter { hint: "type to filter   esc close"; count: `${root.shownCount} binds` }
+        ModalFooter { hints: [Hints.key("type", "to filter"), Hints.esc()]; count: `${root.shownCount} binds` }
     }
 }
