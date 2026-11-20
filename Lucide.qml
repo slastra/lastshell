@@ -81,6 +81,7 @@ QtObject {
         "scan-barcode": "\ue535",
         "keyboard": "\ue284",
         "layout-grid": "\ue0ff",
+        "x": "\ue1b2",
         // deskwatch
         "activity": "\ue038",
         "shield-alert": "\ue1fe",

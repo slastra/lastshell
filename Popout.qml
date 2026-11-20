@@ -42,7 +42,18 @@ PopupWindow {
     property string title: ""
     property string status: ""
     property color tone: Theme.text      // the status word's color
+    // what the chip does, said in one fixed form: "click: …  ·  right-click:
+    // …  ·  scroll: …". Only a gesture the chip gives no cue for goes here.
+    property string click: ""
+    property string rightClick: ""
+    property string scroll: ""
     property string note: ""
+    readonly property string gestures: [
+        click ? `click: ${click}` : "",
+        rightClick ? `right-click: ${rightClick}` : "",
+        scroll ? `scroll: ${scroll}` : "",
+        note,
+    ].filter(s => s).join("  ·  ")
     property int sheetWidth: Theme.popS
     property int spacing: 8
     default property alias content: body.data
@@ -144,8 +155,8 @@ PopupWindow {
                 width: parent.width
                 spacing: root.spacing
             }
-            Divider { visible: root.note !== ""; width: parent.width }
-            PopNote { visible: root.note !== ""; width: parent.width; text: root.note }
+            Divider { visible: root.gestures !== ""; width: parent.width }
+            PopNote { visible: root.gestures !== ""; width: parent.width; text: root.gestures }
         }
 
         HoverHandler { id: cardHover }

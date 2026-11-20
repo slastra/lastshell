@@ -9,7 +9,13 @@ Item {
     property color tone: Theme.text
     width: parent ? parent.width : 0
     implicitHeight: k.implicitHeight
-    PopText { id: k; dim: 0.55; text: root.key }
+    PopText { // a long key gives way before the value does
+        id: k
+        width: Math.min(implicitWidth, root.width * 0.62)
+        elide: Text.ElideRight
+        color: Theme.neutral
+        text: root.key
+    }
     PopText {
         anchors.right: parent.right
         width: Math.min(implicitWidth, root.width - k.width - 12)

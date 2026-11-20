@@ -1,0 +1,144 @@
+import QtQuick
+
+// One row of a list: a leading mark, a title, an optional subtitle under
+// it, something trailing, and an optional detail under all of that. Every
+// list in a popout or modal is made of these.
+//
+//   icon / iconTone   the usual leading mark; `leading` takes any item
+//                     instead (a RingIcon, a StateDot, an image)
+//   title / tone      one line unless titleLines says otherwise (0 = wrap)
+//   subtitle          subtitleLines: 1 elides, n caps at n lines, 0 wraps
+//   trailing          text at the right of the title line; `trailingItem`
+//                     takes any item there (a sparkline, a switch, a check)
+//   detail            the default slot: what hangs under the text (a
+//                     command, a picker). Taps and hover stop above it.
+//   interactive       the row takes hover and emits clicked(); a row that
+//                     does nothing must not light up under the pointer
+//   selected          the one selection look (RowPlate)
+Item {
+    id: root
+    property string icon: ""
+    property color iconTone: Theme.neutral
+    property alias leading: lead.data
+    property string title: ""
+    property color tone: Theme.text
+    property int titleLines: 1
+    property int titleElide: Text.ElideRight
+    property bool italic: false
+    property string subtitle: ""
+    property int subtitleLines: 1
+    property string trailing: ""
+    property color trailingTone: Theme.neutral
+    property alias trailingItem: trail.data
+    default property alias detail: under.data
+    property bool interactive: false
+    property bool selected: false
+    // how far the plate reaches past the text on each side, so the text
+    // itself stays on the sheet's edge; 0 inside a clipped list
+    property int bleed: 6
+    property bool roomy: Theme.roomyOf(root)
+    readonly property bool hovered: hover.hovered
+    signal clicked()
+
+    width: parent ? parent.width : 0
+    implicitHeight: head.height + (under.height > 0 ? Theme.gapTight + under.height : 0)
+
+    Item {
+        id: head
+        width: parent.width
+        // a row the pointer can hit has a floor; a row of plain facts is as
+        // tall as its text
+        height: root.interactive ? Math.max(Theme.rowH(root.roomy), words.height + 10) : words.height
+
+        RowPlate {
+            anchors.fill: parent
+            anchors.leftMargin: -root.bleed
+            anchors.rightMargin: -root.bleed
+            hovered: root.interactive && hover.hovered
+            selected: root.selected
+        }
+
+        Item {
+            id: lead
+            // a mark no taller than the title sits on the title's line; a
+            // taller one (a ring beside two lines) centers on the text
+            y: Math.round(words.y + (height <= name.height ? (name.height - height) / 2 : (words.height - height) / 2))
+            width: childrenRect.width
+            height: childrenRect.height
+            LucideIcon {
+                visible: root.icon !== ""
+                name: root.icon
+                size: root.roomy ? 15 : Theme.iconS
+                color: root.selected ? Theme.accent : root.iconTone
+            }
+        }
+        Column {
+            id: words
+            x: lead.width > 0 ? lead.width + Theme.gap : 0
+            width: head.width - x - (tail.width > 0 ? tail.width + Theme.gap : 0)
+            anchors.verticalCenter: parent.verticalCenter
+            PopText {
+                id: name
+                width: parent.width
+                role: root.roomy ? "row" : "body"
+                text: root.title
+                color: root.selected ? Theme.accent : root.tone
+                font.italic: root.italic
+                elide: root.titleLines === 0 ? Text.ElideNone : root.titleElide
+                wrapMode: root.titleLines === 1 ? Text.NoWrap : Text.Wrap
+                maximumLineCount: root.titleLines > 0 ? root.titleLines : 9999
+                textFormat: Text.PlainText
+            }
+            PopText {
+                visible: root.subtitle !== ""
+                width: parent.width
+                role: root.roomy ? "body" : "meta"
+                color: Theme.neutral
+                text: root.subtitle
+                elide: root.subtitleLines === 0 ? Text.ElideNone : Text.ElideRight
+                wrapMode: root.subtitleLines === 1 ? Text.NoWrap : Text.Wrap
+                maximumLineCount: root.subtitleLines > 0 ? root.subtitleLines : 9999
+                textFormat: Text.PlainText
+            }
+        }
+        Row {
+            id: tail
+            anchors.right: parent.right
+            // on the title's line, whatever hangs under it
+            y: Math.round(words.y + (name.height - height) / 2)
+            spacing: Theme.gap
+            PopText {
+                visible: text !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                role: "meta"
+                color: root.trailingTone
+                text: root.trailing
+            }
+            Item {
+                id: trail
+                anchors.verticalCenter: parent.verticalCenter
+                visible: width > 0
+                width: childrenRect.width
+                height: childrenRect.height
+            }
+        }
+
+        HoverHandler {
+            id: hover
+            enabled: root.interactive
+            cursorShape: Qt.PointingHandCursor
+        }
+        TapHandler {
+            enabled: root.interactive
+            gesturePolicy: TapHandler.WithinBounds   // a control inside the row keeps its own taps
+            onTapped: root.clicked()
+        }
+    }
+    Item {
+        id: under
+        y: head.height + Theme.gapTight
+        x: words.x
+        width: root.width - x
+        height: childrenRect.height
+    }
+}

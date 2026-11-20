@@ -1,39 +1,29 @@
 import QtQuick
 
-// One-of-n picker: equal segments, the current one rose-outlined (Eco's CPU
-// profile, the reader's tidy mode). `options` is [{value, label}]; a click
-// emits picked(value) and the owner decides what `current` becomes.
+// One-of-n picker: equal segments, the current one selected (Eco's CPU
+// profile, the reader's tidy mode, a graph's span). `options` is
+// [{value, label}]; a click emits picked(value) and the owner decides what
+// `current` becomes. Each segment is a PopAction, so a segment and a button
+// are the same plate.
 Row {
     id: root
     property var options: []
     property var current
-    property bool enabled: true
-    property int segmentHeight: 30
     signal picked(var value)
 
-    spacing: 6
+    width: parent ? parent.width : 0
+    spacing: Theme.gapTight + 2
     opacity: enabled ? 1 : 0.45
 
     Repeater {
         model: root.options
-        Rectangle {
+        PopAction {
             required property var modelData
-            readonly property bool selected: root.current === modelData.value
             width: (root.width - root.spacing * (root.options.length - 1)) / root.options.length
-            height: root.segmentHeight
-            radius: Theme.innerRadius
-            color: selected ? Qt.alpha(Theme.accent, 0.18) : hover.hovered ? Theme.border : Theme.overlay
-            border.color: selected ? Theme.accent : Theme.clear(Theme.accent)
-            border.width: 1
-            Behavior on color { ColorAnimation { duration: Theme.animDuration } }
-            PopText {
-                anchors.centerIn: parent
-                size: 12
-                color: parent.selected ? Theme.accent : Theme.textMuted
-                text: parent.modelData.label
-            }
-            HoverHandler { id: hover; enabled: root.enabled; cursorShape: Qt.PointingHandCursor }
-            TapHandler { enabled: root.enabled; onTapped: root.picked(parent.modelData.value) }
+            text: modelData.label
+            tone: Theme.neutral
+            selected: root.current === modelData.value
+            onClicked: root.picked(modelData.value)
         }
     }
 }

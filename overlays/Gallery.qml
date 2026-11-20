@@ -82,6 +82,17 @@ Overlay {
                     padding: root.gap
                     spacing: root.gap + 4
 
+                    Column { // the kit: the parts the popouts below are made of
+                        width: flow.width - 2 * flow.padding
+                        spacing: 10
+                        SectionLabel { text: "kit" }
+                        Loader {
+                            active: root.open
+                            width: parent.width
+                            sourceComponent: KitSpecimens {}
+                        }
+                    }
+
                     Repeater { // one band per sheet width
                         model: [
                             { name: "small", width: Theme.popS },
