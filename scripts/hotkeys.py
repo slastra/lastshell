@@ -97,6 +97,9 @@ IPC = {
     "toggleSwitcher":      "Browser tabs",
     "toggleOverview":      "Workspace overview",
     "toggleAudio":         "Audio output",
+    "toggleMixer":         "Per-app volume",
+    "toggleRadar":         "Storm radar",
+    "toggleGallery":       "Popout gallery",
     "toggleEffects":       "Wallpaper effect",
     "toggleSchemes":       "Color scheme",
     "toggleLook":          "Look: radius, border, colors",
@@ -129,7 +132,7 @@ SCRIPTS = {
 def label_for(dispatcher: str, consts: dict[str, str]) -> str:
     """Turn a Lua dispatcher expression into something a human reads."""
     if dispatcher.startswith("function"):
-        return "Float and centre"
+        return "Float and center"
 
     m = re.search(r"exec_cmd\((.+)\)\s*$", dispatcher)
     if m:
@@ -219,6 +222,9 @@ def parse() -> list[tuple[str, list[tuple[str, str]]]]:
             in_submap = False
             continue
 
+        # a trailing Lua comment is not part of the bind (" -- per-app volume");
+        # the space after the dashes keeps a "--flag" inside a command whole
+        stripped = re.sub(r"\s--\s.*$", "", stripped)
         m = re.match(r"hl\.bind\((.+?),\s*(.+?)(?:,\s*\{.*\})?\)?\s*$", stripped)
         if not (stripped.startswith("hl.bind") and m):
             continue

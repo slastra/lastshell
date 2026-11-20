@@ -98,40 +98,28 @@ Overlay {
                                         required property string modelData
                                         required property int index
                                         spacing: 5
-                                        Text {
+                                        PopText {
                                             visible: index > 0
                                             anchors.verticalCenter: parent.verticalCenter
+                                            role: "note"
+                                            color: Theme.textFaint
                                             text: "+"
-                                            color: Qt.alpha(Theme.text, 0.35)
-                                            font.family: Theme.fontFamily; font.pixelSize: Theme.fs(11)
                                         }
-                                        Rectangle { // keycap
-                                            width: capText.implicitWidth + 14
-                                            height: 21; radius: Theme.innerRadius
+                                        Keycap {
                                             anchors.verticalCenter: parent.verticalCenter
-                                            color: Theme.overlay
-                                            border.color: Qt.alpha(Theme.accent, 0.35)
-                                            border.width: 1
-                                            Text {
-                                                id: capText
-                                                anchors.centerIn: parent
-                                                text: parent.parent.modelData
-                                                color: Theme.accent
-                                                font.family: Theme.fontFamily; font.pixelSize: Theme.fs(11)
-                                            }
+                                            text: parent.modelData
                                         }
                                     }
                                 }
                             }
 
-                            Text {
+                            PopText {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: bindRow.modelData.desc
-                                color: Qt.alpha(Theme.text, 0.85)
-                                font.family: Theme.fontFamily; font.pixelSize: Theme.fs(13)
-                                width: 150; elide: Text.ElideRight
+                                width: 150
+                                elide: Text.ElideRight
                                 horizontalAlignment: Text.AlignRight
+                                text: bindRow.modelData.desc
                             }
                         }
                     }

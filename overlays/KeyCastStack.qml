@@ -63,32 +63,6 @@ Item {
         }
     }
 
-    component Keycap: Rectangle {
-        property string label
-        height: 30
-        width: Math.max(height, cap.implicitWidth + 18)
-        radius: Theme.innerRadius
-        color: Theme.overlay
-        border.width: 1
-        border.color: Theme.border
-        // the keycap's lower lip: reads as a key, not a tag
-        Rectangle {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 }
-            height: 3
-            radius: Theme.innerRadius
-            color: Qt.alpha("#000000", 0.28)
-        }
-        Text {
-            id: cap
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: -1
-            text: parent.label
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fs(16)
-            color: Theme.text
-        }
-    }
-
     ListView {
         id: list
         anchors.fill: parent
@@ -137,7 +111,8 @@ Item {
                         delegate: Keycap {
                             required property string modelData
                             anchors.verticalCenter: parent.verticalCenter
-                            label: modelData
+                            large: true
+                            text: modelData
                         }
                     }
                     Text {

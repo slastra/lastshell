@@ -118,24 +118,13 @@ Overlay {
                     Repeater {
                         id: homeRep
                         model: Radar.homeAlerts.filter(a => /Warning|Watch|Statement/.test(a.event))
-                        Row {
+                        PopItem {
                             required property var modelData
-                            width: parent.width
-                            spacing: 8
-                            LucideIcon {
-                                anchors.verticalCenter: parent.verticalCenter
-                                name: /Warning/.test(modelData.event) ? "siren" : /Watch/.test(modelData.event) ? "eye" : "info"
-                                color: /Tornado/.test(modelData.event) ? Theme.crit
-                                    : /Thunderstorm/.test(modelData.event) ? Theme.warn : Theme.calm
-                                font.pixelSize: 13
-                            }
-                            PopText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 21
-                                elide: Text.ElideRight
-                                text: `${modelData.event}${modelData.ends ? "  until " + Radar.clock(modelData.ends) : ""}`
-                                size: 13
-                            }
+                            icon: /Warning/.test(modelData.event) ? "siren" : /Watch/.test(modelData.event) ? "eye" : "info"
+                            iconTone: /Tornado/.test(modelData.event) ? Theme.crit
+                                : /Thunderstorm/.test(modelData.event) ? Theme.warn : Theme.calm
+                            title: modelData.event
+                            trailing: modelData.ends ? `until ${Radar.clock(modelData.ends)}` : ""
                         }
                     }
                 }
@@ -161,63 +150,33 @@ Overlay {
                     SectionLabel { text: "Storms"; visible: Radar.notable.length > 0 }
                     Repeater {
                         model: Radar.notable.slice(0, 5)
-                        Item {
+                        PopItem {
+                            id: storm
                             required property var modelData
-                            width: parent.width
-                            height: rowText.implicitHeight
-                            Column {
-                                id: rowText
-                                width: parent.width - spark.width - 12
-                                spacing: 2
-                                Row {
-                                    spacing: 7
-                                    Badge {
-                                        visible: modelData.tier !== ""
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: Radar.tierLabel(modelData.tier)
-                                        tone: root.tierTone(modelData.tier)
-                                    }
-                                    PopText {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: `#${modelData.id}  ${Radar.probs(modelData)}`
-                                        size: 13
-                                    }
-                                }
-                                PopText {
-                                    width: parent.width
-                                    wrapMode: Text.WordWrap
-                                    dim: 0.65
-                                    size: 12
-                                    text: Radar.where(modelData)
-                                }
-                                PopText {
-                                    width: parent.width
-                                    elide: Text.ElideRight
-                                    dim: 0.42
-                                    size: 11
-                                    text: `SRH ${Math.round(modelData.env.srh01)} · shear ${Math.round(modelData.env.ebshear)} kt · CAPE ${Math.round(modelData.env.mlcape)} · LCL ${Math.round(modelData.env.lcl)} m`
-                                }
-                            }
-                            TorSpark {
-                                id: spark
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.topMargin: 2
+                            title: `#${modelData.id}  ${Radar.probs(modelData)}`
+                            subtitle: Radar.where(modelData)
+                            subtitleLines: 0
+                            trailing: modelData.tier !== "" ? Radar.tierLabel(modelData.tier) : ""
+                            trailingTone: root.tierTone(modelData.tier)
+                            trailingItem: TorSpark {
                                 width: 84
                                 height: 22
                                 live: root.open
-                                values: modelData.tor_hist
-                                tone: root.tierTone(modelData.tier)
+                                values: storm.modelData.tor_hist
+                                tone: root.tierTone(storm.modelData.tier)
+                            }
+                            PopText { // the environment it is moving through
+                                width: parent.width
+                                elide: Text.ElideRight
+                                role: "note"
+                                color: Theme.subdued
+                                text: `SRH ${Math.round(storm.modelData.env.srh01)} · shear ${Math.round(storm.modelData.env.ebshear)} kt · CAPE ${Math.round(storm.modelData.env.mlcape)} · LCL ${Math.round(storm.modelData.env.lcl)} m`
                             }
                         }
                     }
-                    PopText {
+                    EmptyState {
                         visible: Radar.notable.length === 0
-                        width: parent.width
-                        wrapMode: Text.WordWrap
-                        text: "No storm near home is scoring a tornado or wind signal."
-                        dim: 0.5
-                        size: 12
+                        text: "no storm near home is scoring"
                     }
                 }
             }
