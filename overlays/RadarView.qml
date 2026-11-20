@@ -53,6 +53,7 @@ Overlay {
                 anchors.right: parent.right
                 anchors.rightMargin: 18
                 width: 440
+                roomy: false
                 options: root.panes.map((p, i) => ({ value: i, label: `${i + 1}  ${p.label}` }))
                 current: root.pane
                 onPicked: v => root.pane = v

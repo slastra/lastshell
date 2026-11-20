@@ -123,21 +123,7 @@ Overlay {
         Item { // empty state
             visible: root.history.count === 0
             width: parent.width; height: 110
-            Column {
-                anchors.centerIn: parent
-                spacing: 8
-                LucideIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: "inbox"; font.pixelSize: 26
-                    color: Qt.alpha(Theme.text, 0.3)
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "all clear"
-                    color: Qt.alpha(Theme.text, 0.4)
-                    font.family: Theme.fontFamily; font.pixelSize: Theme.fs(13); font.italic: true
-                }
-            }
+            EmptyState { anchors.centerIn: parent; icon: "inbox"; text: "all clear" }
         }
 
         ModalFooter { hints: [Hints.esc()]; count: root.history.count === 1 ? "1 notification" : `${root.history.count} notifications` }

@@ -25,6 +25,7 @@ Item {
     property int titleLines: 1
     property int titleElide: Text.ElideRight
     property bool italic: false
+    property int titleFormat: Text.PlainText   // StyledText for a title with marked letters
     property string subtitle: ""
     property int subtitleLines: 1
     property string trailing: ""
@@ -33,6 +34,9 @@ Item {
     default property alias detail: under.data
     property bool interactive: false
     property bool selected: false
+    // false in a list that draws the plate itself, as one highlight that
+    // glides from row to row: the row then only reports hover and clicks
+    property bool plated: true
     // how far the plate reaches past the text on each side, so the text
     // itself stays on the sheet's edge; 0 inside a clipped list
     property int bleed: 6
@@ -52,6 +56,7 @@ Item {
         height: root.interactive ? Math.max(Theme.rowH(root.roomy), words.height + 10) : words.height
 
         RowPlate {
+            visible: root.plated
             anchors.fill: parent
             anchors.leftMargin: -root.bleed
             anchors.rightMargin: -root.bleed
@@ -73,7 +78,7 @@ Item {
                 id: glyph
                 visible: root.icon !== ""
                 name: root.icon
-                size: root.roomy ? 15 : Theme.iconS
+                size: root.roomy ? Theme.type.row : Theme.iconS
                 color: root.selected ? Theme.accent : root.iconTone
             }
         }
@@ -92,7 +97,7 @@ Item {
                 elide: root.titleLines === 0 ? Text.ElideNone : root.titleElide
                 wrapMode: root.titleLines === 1 ? Text.NoWrap : Text.Wrap
                 maximumLineCount: root.titleLines > 0 ? root.titleLines : 9999
-                textFormat: Text.PlainText
+                textFormat: root.titleFormat
             }
             PopText {
                 visible: root.subtitle !== ""

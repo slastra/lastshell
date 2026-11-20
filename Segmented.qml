@@ -9,6 +9,7 @@ Row {
     id: root
     property var options: []
     property var current
+    property bool roomy: Theme.roomyOf(root)   // false for one set in a modal's header band
     signal picked(var value)
 
     width: parent ? parent.width : 0
@@ -21,6 +22,7 @@ Row {
             required property var modelData
             width: (root.width - root.spacing * (root.options.length - 1)) / root.options.length
             text: modelData.label
+            roomy: root.roomy
             tone: Theme.neutral
             selected: root.current === modelData.value
             onClicked: root.picked(modelData.value)

@@ -46,6 +46,7 @@ PanelWindow {
 
     Card {
         id: card
+        roomy: true   // the kit's parts are a size larger in a modal
         anchors.centerIn: parent
         anchors.verticalCenterOffset: root.open ? 0 : 10
         implicitHeight: inner.childrenRect.height + root.contentPadding * 2

@@ -62,10 +62,17 @@ Overlay {
         return out   // no truncation — the list scrolls
     }
     property int cursor: 0
-    onQueryChanged: cursor = 0
+    onQueryChanged: { cursor = 0; stillPointer() }
+    // One cursor for keys and pointer. The pointer takes it only after it
+    // has really moved: every keystroke rebuilds the rows, and one landing
+    // under a pointer at rest must not steal the cursor from the keys.
+    property bool pointerLive: false
+    property bool pointerSeen: false
+    property point pointerAt
+    function stillPointer() { pointerLive = false; pointerSeen = false }
     // a row removed from under the cursor: stay on the last one left
     onFilteredChanged: if (cursor >= filtered.length) cursor = Math.max(0, filtered.length - 1)
-    onOpenChanged: if (open) { query = ""; cursor = 0 }
+    onOpenChanged: if (open) { query = ""; cursor = 0; stillPointer() }
 
     function activate() {
         if (filtered[cursor]) { activated(filtered[cursor]); dismiss() }
@@ -84,10 +91,13 @@ Overlay {
                 root.scope = (root.scope + 1) % root.scopes.length
             else if (root.scopes.length > 0 && event.key === Qt.Key_Backtab)
                 root.scope = (root.scope + root.scopes.length - 1) % root.scopes.length
-            else if (event.key === Qt.Key_Down || (event.key === Qt.Key_Tab && !(event.modifiers & Qt.ShiftModifier)))
+            else if (event.key === Qt.Key_Down || (event.key === Qt.Key_Tab && !(event.modifiers & Qt.ShiftModifier))) {
+                root.stillPointer()
                 root.cursor = Math.min(root.filtered.length - 1, root.cursor + 1)
-            else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab)
+            } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab) {
+                root.stillPointer()
                 root.cursor = Math.max(0, root.cursor - 1)
+            }
             else if (event.key === Qt.Key_Backspace)
                 root.query = root.query.slice(0, -1)
             else if (event.key === Qt.Key_Delete) { // its text is 0x7f: keep it out of the query
@@ -107,39 +117,16 @@ Overlay {
         ModalHeader {
             icon: root.typeIcon; query: root.query; active: root.open
 
-            Row { // the scopes: the one in view in the accent, with its rule
+            Segmented { // the scopes; Tab steps through them
                 visible: root.scopes.length > 0
+                anchors.verticalCenter: parent.verticalCenter
                 anchors.right: parent.right
                 anchors.rightMargin: 18
-                height: parent.height
-                spacing: 4
-                Repeater {
-                    model: root.scopes
-                    Item {
-                        id: tab
-                        required property var modelData
-                        required property int index
-                        readonly property bool on: index === root.scope
-                        width: tabText.implicitWidth + 20
-                        height: parent.height
-                        PopText {
-                            id: tabText
-                            anchors.centerIn: parent
-                            size: 13
-                            color: tab.on ? Theme.accent : tabHover.hovered ? Theme.text : Theme.textMuted
-                            text: tab.modelData.count !== undefined
-                                ? `${tab.modelData.label} ${tab.modelData.count}` : tab.modelData.label
-                        }
-                        Rectangle { // the same 2 px rule that marks an active bar item
-                            visible: tab.on
-                            anchors.bottom: parent.bottom
-                            width: parent.width; height: 2
-                            color: Theme.accent
-                        }
-                        HoverHandler { id: tabHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: root.scope = tab.index }
-                    }
-                }
+                width: root.scopes.length * 92
+                roomy: false
+                options: root.scopes.map((sc, i) => ({ value: i, label: sc.count !== undefined ? `${sc.label} ${sc.count}` : sc.label }))
+                current: root.scope
+                onPicked: v => root.scope = v
             }
         }
 
@@ -178,90 +165,71 @@ Overlay {
                 }
                 onModelChanged: Qt.callLater(resync)
 
-                highlight: Rectangle {
-                    radius: Theme.innerRadius
-                    color: Theme.overlay
-                    border.width: Theme.hairline
-                    border.color: Qt.alpha(Theme.accent, 0.8)
+                HoverHandler { // has the pointer moved since the rows last changed?
+                    onPointChanged: {
+                        const p = point.position
+                        if (!root.pointerSeen) { root.pointerSeen = true; root.pointerAt = p; return }
+                        if (Math.abs(p.x - root.pointerAt.x) + Math.abs(p.y - root.pointerAt.y) > 3) root.pointerLive = true
+                    }
                 }
+
+                highlight: RowPlate { selected: true }
                 highlightMoveDuration: settling ? 0 : 110
                 highlightResizeDuration: 0
                 highlightRangeMode: ListView.ApplyRange
                 preferredHighlightBegin: root.rowH
                 preferredHighlightEnd: height - root.rowH
 
-                delegate: Item {
+                delegate: PopItem {
                     id: row
                     required property var modelData
                     required property int index
                     width: list.width
-                    height: root.rowH
-
-                    Row {
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: 14
-                        spacing: 10
-                        Image {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 20; height: 20
-                            source: row.modelData.iconSource ?? ""
-                            sourceSize: Qt.size(40, 40)
-                            visible: source != ""
-                        }
-                        LucideIcon {
-                            visible: (row.modelData.lucideIcon ?? "") !== ""
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: row.modelData.lucideIcon ?? ""
-                            font.pixelSize: 15
-                            color: Qt.alpha(Theme.agent, 0.8)
-                        }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fs(15)
-                            color: row.modelData.current ? Theme.accent
-                                 : row.index === root.cursor ? Theme.text : Qt.alpha(Theme.text, 0.75)
-                            textFormat: Text.StyledText
-                            text: Fuzzy.highlight(row.modelData.label, row.modelData._idx, Theme.warn.toString())
-                            width: (row.modelData.swatches ?? []).length > 0 ? 330 : 450
-                            elide: Text.ElideRight
-                        }
+                    bleed: 0            // the list clips at its edge
+                    plated: false       // the view's highlight is the plate
+                    interactive: true
+                    selected: index === root.cursor
+                    icon: modelData.lucideIcon ?? ""
+                    leading: Image {
+                        visible: source != ""
+                        width: visible ? 20 : 0
+                        height: width
+                        source: row.modelData.iconSource ?? ""
+                        sourceSize: Qt.size(40, 40)
                     }
-
-                    Row { // a scheme's own colors, drawn in them (not the theme's)
-                        visible: (row.modelData.swatches ?? []).length > 0
-                        anchors.right: parent.right
-                        anchors.rightMargin: 40
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 3
-                        Repeater {
-                            model: row.modelData.swatches ?? []
-                            Rectangle {
-                                required property var modelData
-                                required property int index
-                                width: index === 0 ? 22 : 12; height: 12
-                                color: modelData
-                                // the background swatch may be the card's own color: outline it
-                                border.width: index === 0 ? 1 : 0
-                                border.color: Theme.border
+                    titleFormat: Text.StyledText
+                    title: Fuzzy.highlight(modelData.label, modelData._idx, Theme.warn.toString())
+                    trailingItem: Row {
+                        spacing: Theme.gap
+                        Row { // a scheme's own colors, drawn in them (not the theme's)
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 3
+                            Repeater {
+                                model: row.modelData.swatches ?? []
+                                Rectangle {
+                                    required property var modelData
+                                    required property int index
+                                    width: index === 0 ? 22 : 12; height: 12
+                                    color: modelData
+                                    // the background swatch may be the card's own color: outline it
+                                    border.width: index === 0 ? 1 : 0
+                                    border.color: Theme.border
+                                }
                             }
                         }
+                        LucideIcon { // what is in use now, else the item's own trailing glyph
+                            visible: (row.modelData.current ?? false) || (row.modelData.trailIcon ?? "") !== ""
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: row.modelData.current ? "check" : row.modelData.trailIcon ?? ""
+                            size: 14
+                            color: row.modelData.current ? Theme.accent : Theme.textFaint
+                        }
                     }
-
-                    LucideIcon { // current-selection mark, else the item's own trailing glyph
-                        visible: (row.modelData.current ?? false) || (row.modelData.trailIcon ?? "") !== ""
-                        anchors.right: parent.right
-                        anchors.rightMargin: 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: row.modelData.current ? "check" : row.modelData.trailIcon ?? ""
-                        font.pixelSize: 14
-                        color: row.modelData.current ? Theme.accent : Theme.textFaint
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: { root.cursor = row.index; root.activate() }
-                    }
+                    onClicked: { root.cursor = index; root.activate() }
+                    // the pointer takes the cursor, once it has really moved
+                    function point() { if (hovered && root.pointerLive) root.cursor = index }
+                    onHoveredChanged: point()
+                    Connections { target: root; function onPointerLiveChanged() { row.point() } }
                 }
             }
 
@@ -284,13 +252,10 @@ Overlay {
                 }
             }
 
-            Text { // empty state
+            EmptyState {
                 visible: root.filtered.length === 0
                 anchors.centerIn: parent
                 text: "no matches"
-                color: Qt.alpha(Theme.crit, 0.7)
-                font.family: Theme.fontFamily; font.pixelSize: Theme.fs(14)
-                font.italic: true
             }
         }
 

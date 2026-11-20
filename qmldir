@@ -84,4 +84,5 @@ VoiceMark 1.0 VoiceMark.qml
 VoiceNow 1.0 VoiceNow.qml
 SectionLabel 1.0 SectionLabel.qml
 Segmented 1.0 Segmented.qml
+EmptyState 1.0 EmptyState.qml
 EngineProcess 1.0 EngineProcess.qml

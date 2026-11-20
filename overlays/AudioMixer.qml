@@ -257,12 +257,9 @@ Overlay {
                     }
                 }
 
-                PopText { // empty state
+                EmptyState {
                     visible: root.streams.length === 0
                     anchors.centerIn: parent
-                    size: 14
-                    font.italic: true
-                    color: Qt.alpha(Theme.crit, 0.7)
                     text: "nothing playing"
                 }
             }
