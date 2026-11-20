@@ -36,10 +36,9 @@ Chip {
     Popout {
         owner: root
         title: root.session.cwd
-        status: root.session.state === "waiting" ? "waiting on you" : root.session.state
+        status: ({ waiting: "Waiting on you", busy: "Busy", idle: "Idle" })[root.session.state] ?? root.session.state
         tone: root.session.state === "waiting" ? Theme.warn
             : root.session.state === "busy" ? Theme.ok : Theme.textMuted
-        note: root.session.address ? "click: go to its window" : ""
 
         Repeater {
             model: root.session.jobs ?? []
@@ -49,7 +48,7 @@ Chip {
                 value: modelData.status
             }
         }
-        KeyValueRow { key: "session"; value: root.session.session ?? "—" }
-        KeyValueRow { key: "up"; value: root.session.uptime }
+        KeyValueRow { key: "Session"; value: root.session.session ?? "—" }
+        KeyValueRow { key: "Up"; value: root.session.uptime }
     }
 }

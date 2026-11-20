@@ -20,28 +20,21 @@ StatChip {
 
     Popout {
         owner: root
-        title: "brightness"
-        status: `${Math.round(root.b * 100)}%`
-        note: (Backlight.hasSensor ? `click: ${Backlight.auto ? "manual" : "auto"}  ·  ` : "")
-            + `scroll: ±${Math.round(Backlight.step * 100)}%`
+        title: "Brightness"
+        click: Backlight.hasSensor ? (Backlight.auto ? "manual" : "auto") : ""
+        scroll: `±${Math.round(Backlight.step * 100)}%`
 
-        SliderTrack {
-            width: parent.width
+        PopLevel {
+            // the name is the mode, and in auto what the sensor reads; adjusting
+            // in auto sets the offset the caption shows
+            name: !Backlight.hasSensor ? "Backlight"
+                : Backlight.auto ? `Auto  ·  ${Math.round(Math.max(0, Backlight.lux))} lux` : "Manual"
+            value: `${Math.round(root.b * 100)}%`
+            caption: Backlight.hasSensor && Backlight.auto
+                ? `offset ${Backlight.offset >= 0 ? "+" : ""}${Math.round(Backlight.offset * 100)}%` : ""
             frac: root.b
             interactive: true
             onSeek: f => Backlight.setLevel(f)
-        }
-        PopNote { visible: Backlight.hasSensor && Backlight.auto; text: "in auto, adjusting sets the offset" }
-        KeyValueRow { visible: Backlight.hasSensor; key: "mode"; value: Backlight.auto ? "auto" : "manual" }
-        KeyValueRow {
-            visible: Backlight.hasSensor && Backlight.auto
-            key: "ambient"
-            value: `${Math.round(Math.max(0, Backlight.lux))} lux`
-        }
-        KeyValueRow {
-            visible: Backlight.hasSensor && Backlight.auto
-            key: "offset"
-            value: `${Backlight.offset >= 0 ? "+" : ""}${Math.round(Backlight.offset * 100)}%`
         }
     }
 }

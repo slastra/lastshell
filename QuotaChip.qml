@@ -80,6 +80,17 @@ Chip {
     // "resets in" is recomputed against this, refreshed once a minute while
     // the card is up, instead of a Date.now() that only re-ran on new frames
     property double now: Date.now()
+    readonly property var names: ({ "5h": "5-hour", "wk": "Weekly",
+                                    "opus": "Weekly · Opus", "sonnet": "Weekly · Sonnet" })
+    function resetsIn(v) {
+        if (!v) return ""
+        const t = typeof v === "number" ? v * 1000 : Date.parse(v)
+        const s = (t - now) / 1000
+        if (!(s > 0)) return ""
+        if (s < 5400) return `resets in ${Math.round(s / 60)}m`
+        if (s < 129600) return `resets in ${Math.round(s / 3600)}h`
+        return `resets in ${Math.round(s / 86400)}d`
+    }
     Timer { interval: 60000; running: pop.showing; repeat: true; onTriggered: root.now = Date.now() }
 
     Popout {
@@ -87,47 +98,21 @@ Chip {
         owner: root
         onShowingChanged: if (showing) root.now = Date.now()
         sheetWidth: Theme.popM
-        title: "claude usage"
-        // no percent up here: each window's row below carries its own
-        status: Claude.quota.stale ? "stale" : ""
+        title: "Claude usage"
+        status: Claude.quota.stale ? "Stale" : ""
         tone: Theme.warn
-        note: (Claude.quota.frames.length > 1 ? "click: next gauge in the bar  ·  " : "")
-            + `${Claude.sessions.count} session${Claude.sessions.count === 1 ? "" : "s"} open`
+        click: Claude.quota.frames.length > 1 ? "next gauge in the bar" : ""
 
         Repeater {
             model: Claude.quota.frames
-            Column {
-                id: frameRow
+            PopLevel {
                 required property var modelData
-                width: parent.width
-                spacing: 4
-                readonly property color tone: Theme.level(modelData.pct, 70, 90)
-                readonly property var names: ({ "5h": "5-hour window", "wk": "weekly",
-                                                "opus": "weekly · opus", "sonnet": "weekly · sonnet" })
-
-                function resetsIn(v) {
-                    if (!v) return ""
-                    const t = typeof v === "number" ? v * 1000 : Date.parse(v)
-                    const s = (t - root.now) / 1000
-                    if (!(s > 0)) return ""
-                    if (s < 5400) return `resets in ${Math.round(s / 60)}m`
-                    if (s < 129600) return `resets in ${Math.round(s / 3600)}h`
-                    return `resets in ${Math.round(s / 86400)}d`
-                }
-
-                KeyValueRow {
-                    key: frameRow.names[frameRow.modelData.id] ?? frameRow.modelData.id
-                    value: `${frameRow.modelData.pct.toFixed(0)}%`
-                    tone: frameRow.tone
-                }
-                PopMeter {
-                    frac: frameRow.modelData.pct / 100
-                    fill: Theme.level(frameRow.modelData.pct, 70, 90, Theme.accent)
-                }
-                PopNote {
-                    visible: text !== ""
-                    text: frameRow.resetsIn(frameRow.modelData.resets)
-                }
+                name: root.names[modelData.id] ?? modelData.id
+                value: `${modelData.pct.toFixed(0)}%`
+                tone: Theme.level(modelData.pct, 70, 90)
+                fill: Theme.level(modelData.pct, 70, 90, Theme.accent)
+                frac: modelData.pct / 100
+                caption: root.resetsIn(modelData.resets)
             }
         }
     }

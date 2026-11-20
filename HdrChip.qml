@@ -18,17 +18,17 @@ StatChip {
 
     Popout {
         owner: root
-        title: "sdr brightness"
-        status: `${root.b.toFixed(2)}×`
-        note: `click: 1.0× or last  ·  scroll: ±${Hdr.step}`
+        title: "SDR brightness"
+        click: "1.0× or last"
+        scroll: `±${Hdr.step}`
 
-        SliderTrack { // 1.0 at the left edge
-            width: parent.width
+        PopLevel { // 1.0 at the left edge
+            name: "SDR content"
+            value: `${root.b.toFixed(2)}×`
             frac: (root.b - Hdr.min) / (Hdr.max - Hdr.min)
             interactive: true
             onSeek: f => Hdr.set(Hdr.min + (Hdr.max - Hdr.min) * f)
         }
-        PopNote { text: "how bright SDR content is drawn on the HDR display" }
     }
 
 }

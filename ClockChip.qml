@@ -63,7 +63,7 @@ Chip {
 
     Popout {
         owner: root
-        note: `click: ${root.showDate ? "time" : "date"} in the bar`
+        click: root.showDate ? "time in the bar" : "date in the bar"
         Calendar { today: clock.date }
     }
 }

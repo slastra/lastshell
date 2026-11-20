@@ -96,77 +96,65 @@ Chip {
         id: pop
         owner: root
         sheetWidth: Theme.popM
-        title: "battery"
-        note: "click: power profile"
-        status: `${Math.round(root.pct)}%  ·  ` + (root.charging ? "charging"
-            : root.dev?.state === UPowerDeviceState.FullyCharged ? "full" : "discharging")
-        tone: Theme.level(100 - root.pct, 80, 90, root.charging ? Theme.ok : Theme.calm)
+        title: "Battery"
+        status: root.charging ? "Charging"
+            : root.dev?.state === UPowerDeviceState.FullyCharged ? "Full" : "Discharging"
+        tone: root.charging ? Theme.ok : Theme.calm
+        click: "power profile"
 
-        KeyValueRow { visible: root.watts > 0; key: "power"; value: `${root.watts.toFixed(1)} W` }
-        KeyValueRow {
+        PopLevel {
+            // the name is how long this lasts, when UPower can say
             readonly property string eta: root.duration(root.charging ? root.dev?.timeToFull : root.dev?.timeToEmpty)
-            visible: eta !== ""
-            key: root.charging ? "full in" : "remaining"
-            value: eta
+            name: eta === "" ? "Now" : root.charging ? `Full in ${eta}` : `${eta} left`
+            value: `${Math.round(root.pct)}%`
+            tone: Theme.level(100 - root.pct, 80, 90)
+            fill: Theme.level(100 - root.pct, 80, 90, root.charging ? Theme.ok : Theme.accent)
+            frac: root.pct / 100
         }
+        KeyValueRow { visible: root.watts > 0; key: "Power"; value: `${root.watts.toFixed(1)} W` }
         KeyValueRow {
             visible: root.dev?.healthSupported ?? false
-            key: "health"
+            key: "Health"
             value: `${Math.round(root.dev?.healthPercentage ?? 0)}%`
         }
 
         Divider { width: parent.width }
 
-        Row {
-            spacing: 10
-            Repeater {
-                model: root.spans
-                PopText {
-                    required property var modelData
-                    readonly property bool selected: root.span === modelData[0] * 3600
-                    text: modelData[1]
-                    size: 12
-                    color: selected ? Theme.accent : Theme.textMuted
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -3
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: { root.span = parent.modelData[0] * 3600; root.refresh() }
-                    }
-                }
+        Segmented {
+            options: root.spans.map(s => ({ value: s[0] * 3600, label: s[1] }))
+            current: root.span
+            onPicked: v => { root.span = v; root.refresh() }
+        }
+        PopReading {
+            name: "Charge"
+            BatteryGraph {
+                id: chargeGraph
+                width: parent.width; height: Theme.graphH
+                live: pop.showing
+                mode: "charge"
+                samples: root.chargeLog
+                span: root.span
+                current: root.pct
+                charging: root.charging
             }
         }
-
-        BatteryGraph {
-            id: chargeGraph
-            width: parent.width; height: 56
-            live: pop.showing
-            mode: "charge"
-            samples: root.chargeLog
-            span: root.span
-            current: root.pct
-            charging: root.charging
-        }
-        PopNote { text: "charge" }
-
-        BatteryGraph {
-            id: rateGraph
-            width: parent.width; height: 44
-            live: pop.showing
-            mode: "rate"
-            samples: root.rateLog
-            span: root.span
-        }
-        PopNote {
-            width: parent.width
-            text: {
-                const scale = rateGraph.peak > 0 ? `power draw, scale ${Math.round(rateGraph.peak)} W` : "power draw"
-                // energy-weighted average over the window, discharging only
+        PopReading {
+            // energy-weighted over the window, discharging only
+            readonly property var drain: {
                 const start = Date.now() / 1000 - root.span
-                const d = root.rateLog.filter(s => s[0] >= start && s[1] > 0 && s[2] === "discharging")
-                if (d.length < 2) return `${scale}  ·  no discharge in this window`
-                const avg = d.reduce((a, s) => a + s[1], 0) / d.length
-                return `${scale}  ·  avg ${avg.toFixed(1)} W on battery  ·  peak ${Math.max(...d.map(s => s[1])).toFixed(1)} W`
+                return root.rateLog.filter(s => s[0] >= start && s[1] > 0 && s[2] === "discharging")
+            }
+            name: "Power draw"
+            value: drain.length < 2 ? "" : `avg ${(drain.reduce((a, s) => a + s[1], 0) / drain.length).toFixed(1)} W`
+            caption: drain.length < 2 ? "no discharge in this window"
+                : `peak ${Math.max(...drain.map(s => s[1])).toFixed(1)} W on battery`
+            BatteryGraph {
+                id: rateGraph
+                width: parent.width; height: Theme.graphH
+                live: pop.showing
+                mode: "rate"
+                samples: root.rateLog
+                span: root.span
             }
         }
     }

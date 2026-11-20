@@ -18,22 +18,24 @@ ChipRow {
         Popout {
             id: netPop
             owner: net
-            title: "network"
-            status: Net.connected ? Net.ip : "disconnected"
-            tone: Net.connected ? Theme.calm : Theme.crit
+            title: "Network"
+            status: Net.connected ? "" : "Disconnected"
+            tone: Theme.crit
+            click: Host.laptop ? "Wi-Fi networks" : ""
 
             function rate(b) {
                 return b > 1e6 ? `${(b / 1e6).toFixed(1)} MB/s`
                      : b > 1e3 ? `${(b / 1e3).toFixed(0)} kB/s` : `${b.toFixed(0)} B/s`
             }
-            note: Host.laptop ? "click: wifi networks" : ""
-
-            NetGraph { width: parent.width; height: 56; live: netPop.showing }
-            PopNote { text: `down and up, last ${Eco.pollMs / 1000} min` }
-            // the rows carry the colors of their lines
-            KeyValueRow { key: "down"; value: netPop.rate(Net.rxBps); tone: Theme.ok }
-            KeyValueRow { key: "up"; value: netPop.rate(Net.txBps); tone: Theme.agent }
-            KeyValueRow { key: "interface"; value: Net.iface || "—" }
+            // the two rows carry the colors of their lines
+            KeyValueRow { key: "Down"; value: netPop.rate(Net.rxBps); tone: Theme.ok }
+            KeyValueRow { key: "Up"; value: netPop.rate(Net.txBps); tone: Theme.agent }
+            PopReading {
+                caption: `last ${Eco.pollMs / 1000} min`
+                NetGraph { width: parent.width; height: Theme.graphH; live: netPop.showing }
+            }
+            KeyValueRow { visible: Net.connected; key: "Address"; value: Net.ip }
+            KeyValueRow { key: "Interface"; value: Net.iface || "—" }
         }
     }
 
@@ -45,11 +47,15 @@ ChipRow {
         icon: "cpu"
         Popout {
             owner: cpu
-            title: "cpu"
-            status: `${SysStat.cpuPct}%`
-            tone: Theme.level(SysStat.cpuPct, 25, 50)
-            PopMeter { frac: SysStat.cpuPct / 100; fill: Theme.level(SysStat.cpuPct, 25, 50, Theme.accent) }
-            KeyValueRow { key: "load"; value: SysStat.loadAvg }
+            title: "CPU"
+            PopLevel {
+                name: "All cores"
+                value: `${SysStat.cpuPct}%`
+                tone: Theme.level(SysStat.cpuPct, 25, 50)
+                fill: Theme.level(SysStat.cpuPct, 25, 50, Theme.accent)
+                frac: SysStat.cpuPct / 100
+            }
+            KeyValueRow { key: "Load"; value: SysStat.loadAvg }
         }
     }
 
@@ -107,16 +113,15 @@ ChipRow {
         Popout {
             id: tempPop
             owner: temp
-            title: "temperature"
-            status: `${SysStat.tempC}°C`
-            tone: Theme.level(SysStat.tempC, 70, 80)
+            title: "Temperature"
 
-            TempGraph { width: parent.width; height: 56; live: tempPop.showing }
-            PopNote { text: `cpu package, last ${Eco.pollMs / 1000} min` }
-            KeyValueRow {
+            PopReading {
                 readonly property var h: SysStat.tempHistory
-                key: "range"
-                value: h.length > 1 ? `${Math.min(...h)}° to ${Math.max(...h)}°` : "collecting…"
+                name: "CPU package"
+                value: `${SysStat.tempC}°C`
+                tone: Theme.level(SysStat.tempC, 70, 80)
+                caption: `last ${Eco.pollMs / 1000} min` + (h.length > 1 ? `  ·  ${Math.min(...h)}° to ${Math.max(...h)}°` : "")
+                TempGraph { width: parent.width; height: Theme.graphH; live: tempPop.showing }
             }
         }
     }
@@ -129,14 +134,14 @@ ChipRow {
         icon: "hard-drive"
         Popout {
             owner: disk
-            title: "disk"
-            status: `${SysStat.diskPct}%`
-            tone: Theme.level(SysStat.diskPct, 70, 90)
-            PopMeter { frac: SysStat.diskPct / 100; fill: Theme.level(SysStat.diskPct, 70, 90, Theme.accent) }
-            // df -h hands over "600G"; said the way memory says it
-            KeyValueRow {
-                key: "used on /"
-                value: `${parseFloat(SysStat.diskUsed)} of ${parseFloat(SysStat.diskTotal)} ${SysStat.diskTotal.slice(-1)}iB`
+            title: "Disk"
+            PopLevel {
+                // df -h hands over "600G"; said the way memory says it
+                name: `${parseFloat(SysStat.diskUsed)} of ${parseFloat(SysStat.diskTotal)} ${SysStat.diskTotal.slice(-1)}iB on /`
+                value: `${SysStat.diskPct}%`
+                tone: Theme.level(SysStat.diskPct, 70, 90)
+                fill: Theme.level(SysStat.diskPct, 70, 90, Theme.accent)
+                frac: SysStat.diskPct / 100
             }
         }
     }
@@ -149,11 +154,14 @@ ChipRow {
         icon: "memory-stick"
         Popout {
             owner: mem
-            title: "memory"
-            status: `${SysStat.memPct}%`
-            tone: Theme.level(SysStat.memPct, 50, 75)
-            PopMeter { frac: SysStat.memPct / 100; fill: Theme.level(SysStat.memPct, 50, 75, Theme.accent) }
-            KeyValueRow { key: "used"; value: `${SysStat.memUsedGiB.toFixed(1)} of ${SysStat.memTotalGiB.toFixed(1)} GiB` }
+            title: "Memory"
+            PopLevel {
+                name: `${SysStat.memUsedGiB.toFixed(1)} of ${SysStat.memTotalGiB.toFixed(1)} GiB`
+                value: `${SysStat.memPct}%`
+                tone: Theme.level(SysStat.memPct, 50, 75)
+                fill: Theme.level(SysStat.memPct, 50, 75, Theme.accent)
+                frac: SysStat.memPct / 100
+            }
         }
     }
 
@@ -192,20 +200,19 @@ ChipRow {
 
         Popout {
             owner: weather
-            title: "weather"
-            status: [`${Weather.now.temp ?? "?"}°F`, (Weather.now.condition ?? "").toLowerCase()].filter(s => s).join("  ·  ")
-            tone: Theme.calm
-            note: "wttr.in, every 30 min"
+            title: "Weather"
+            status: Weather.now.condition ?? ""
 
-            KeyValueRow { key: "feels like"; value: `${Weather.now.feels ?? "?"}°` }
-            KeyValueRow { key: "wind"; value: Weather.now.wind ?? "—" }
-            KeyValueRow { key: "humidity"; value: Weather.now.humidity ?? "—" }
+            KeyValueRow { key: "Now"; value: `${Weather.now.temp ?? "?"}°F` }
+            KeyValueRow { key: "Feels like"; value: `${Weather.now.feels ?? "?"}°` }
+            KeyValueRow { key: "Wind"; value: Weather.now.wind ?? "—" }
+            KeyValueRow { key: "Humidity"; value: Weather.now.humidity ?? "—" }
             Divider { width: parent.width; visible: Weather.days.length > 0 }
             Repeater {
                 model: Weather.days
                 KeyValueRow {
                     required property var modelData
-                    key: modelData.name.toLowerCase()
+                    key: modelData.name
                     value: `${modelData.hi}° / ${modelData.lo}°`
                 }
             }

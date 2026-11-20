@@ -23,19 +23,19 @@ Column {
             readonly property bool current: root.shown.getMonth() === root.today.getMonth()
                 && root.shown.getFullYear() === root.today.getFullYear()
             text: current ? Qt.formatDate(root.today, "dddd, MMM d") : Qt.formatDate(root.shown, "MMM yyyy")
-            size: 14; font.bold: true
+            role: "title"
         }
         Row {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 12
-            PopText {
-                text: "󰅁"; color: Theme.textMuted; size: 14
-                MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: root.shown = new Date(root.shown.getFullYear(), root.shown.getMonth() - 1, 1) }
+            spacing: Theme.gapLoose
+            PopAction {
+                flat: true; icon: "chevron-left"
+                onClicked: root.shown = new Date(root.shown.getFullYear(), root.shown.getMonth() - 1, 1)
             }
-            PopText {
-                text: "󰅂"; color: Theme.textMuted; size: 14
-                MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: root.shown = new Date(root.shown.getFullYear(), root.shown.getMonth() + 1, 1) }
+            PopAction {
+                flat: true; icon: "chevron-right"
+                onClicked: root.shown = new Date(root.shown.getFullYear(), root.shown.getMonth() + 1, 1)
             }
         }
     }
@@ -52,7 +52,7 @@ Column {
             PopText {
                 required property string modelData
                 text: modelData; width: grid.cell; horizontalAlignment: Text.AlignHCenter
-                dim: 0.55; size: 12
+                role: "meta"; color: Theme.neutral
             }
         }
         Repeater {

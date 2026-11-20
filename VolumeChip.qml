@@ -17,19 +17,20 @@ Chip {
 
     Popout {
         owner: root
-        title: "volume"
-        status: root.muted ? "muted" : `${Math.round(root.vol * 100)}%`
-        tone: root.muted ? Theme.crit : Theme.text
-        note: `click: ${root.muted ? "unmute" : "mute"}  ·  scroll: ±1%`
+        title: "Volume"
+        status: root.muted ? "Muted" : ""
+        tone: Theme.crit
+        scroll: "±1%"
 
-        SliderTrack {
-            width: parent.width
-            frac: root.vol
+        PopLevel {
+            name: Audio.description
+            value: `${Math.round(root.vol * 100)}%`
+            tone: root.muted ? Theme.textMuted : Theme.text
             fill: root.muted ? Theme.crit : Theme.info
+            frac: root.vol
             interactive: true
             onSeek: f => Audio.setVolume(f)
         }
-        KeyValueRow { key: "output"; value: Audio.description }
     }
 
     ChipBody {
