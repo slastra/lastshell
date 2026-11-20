@@ -59,7 +59,9 @@ PopReading {
         }
         MouseArea {
             anchors.fill: parent
-            enabled: root.interactive
+            // gone, not just disabled, on a bar that only shows: a disabled
+            // area still turns the pointer into a hand
+            visible: root.interactive
             preventStealing: true        // a list under it must not take the drag
             cursorShape: Qt.PointingHandCursor
             function at(x) { root.seek(Math.max(0, Math.min(1, x / width))) }

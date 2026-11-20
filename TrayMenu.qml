@@ -56,38 +56,22 @@ PopupWindow {
     Card {
         id: card
         y: Theme.popoutGap
-        width: Math.max(180, rows.implicitWidth + 24)
-        height: rows.implicitHeight + 16
+        width: Math.max(180, rows.implicitWidth + 2 * (Theme.popPad - Theme.gap))
+        height: rows.implicitHeight + 2 * Theme.gap
 
         Column {
             id: rows
-            x: 12; y: 8
-            width: parent.width - 24
+            x: Theme.popPad - Theme.gap; y: Theme.gap
+            width: parent.width - 2 * x
 
-            Item { // back row while inside a submenu
+            PopItem { // back, while inside a submenu
                 visible: root.stack.length > 1
-                width: parent.width
-                implicitHeight: visible ? 30 : 0
-                height: implicitHeight
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 8
-                    PopText {
-                        text: "‹"
-                        color: Theme.agent; size: 15
-                    }
-                    PopText {
-                        text: "back"
-                        dim: 0.6
-                        size: 13
-                    }
-                }
-                Rectangle {
-                    anchors.fill: parent; radius: Theme.innerRadius; z: -1
-                    color: backHover.hovered ? Theme.overlay : Theme.clear(Theme.overlay)
-                }
-                HoverHandler { id: backHover }
-                TapHandler { onTapped: root.stack = root.stack.slice(0, -1) }
+                bleed: 0
+                interactive: true
+                icon: "chevron-left"
+                title: "Back"
+                tone: Theme.neutral
+                onClicked: root.stack = root.stack.slice(0, -1)
             }
 
             Repeater {
@@ -99,69 +83,49 @@ PopupWindow {
                     width: rows.width
                     // implicitHeight, not just height: the Column sizes the
                     // card from implicit sizes, and 0 clipped the first row
-                    implicitHeight: modelData.isSeparator ? 9 : 32
+                    implicitHeight: modelData.isSeparator ? Theme.gap + Theme.hairline : entry.implicitHeight
                     height: implicitHeight
-                    implicitWidth: rowContent.implicitWidth + 30
+                    implicitWidth: entry.implicitWidth
 
-                    Rectangle { // separator
+                    Divider {
                         visible: row.modelData.isSeparator
                         anchors.centerIn: parent
-                        width: parent.width; height: 1
-                        color: Theme.overlay
+                        width: parent.width
                     }
-
-                    Rectangle { // hover plate
+                    PopItem {
+                        id: entry
                         visible: !row.modelData.isSeparator
-                        anchors.fill: parent
-                        radius: Theme.innerRadius
-                        color: Theme.overlay
-                        opacity: rowHover.hovered && row.modelData.enabled ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: Theme.animDuration } }
-                    }
-
-                    Row {
-                        id: rowContent
-                        visible: !row.modelData.isSeparator
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: 8
-                        spacing: 8
-
-                        PopText { // check mark space (checkbox/radio entries)
-                            visible: row.modelData.buttonType !== 0
-                            text: row.modelData.checkState === Qt.Checked ? "✓" : " "
-                            color: Theme.accent
-                            size: 13
-                            width: 12
+                        width: parent.width
+                        bleed: 0
+                        interactive: row.modelData.enabled
+                        tone: row.modelData.enabled ? Theme.text : Theme.textFaint
+                        title: row.modelData.text
+                        leading: Row {
+                            spacing: Theme.gap
+                            LucideIcon { // the check, with its room kept on every checkable entry
+                                visible: row.modelData.buttonType !== 0
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "check"
+                                size: Theme.iconS
+                                color: Theme.accent
+                                opacity: row.modelData.checkState === Qt.Checked ? 1 : 0
+                            }
+                            Image {
+                                visible: source != ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 16; height: 16
+                                source: row.modelData.icon ?? ""
+                                sourceSize: Qt.size(32, 32)
+                            }
                         }
-                        Image {
-                            visible: source != ""
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 16; height: 16
-                            source: row.modelData.icon ?? ""
-                            sourceSize: Qt.size(32, 32)
+                        trailingItem: LucideIcon { // a submenu
+                            visible: row.modelData.hasChildren
+                            width: visible ? implicitWidth : 0
+                            name: "chevron-right"
+                            size: Theme.iconS
+                            color: Theme.neutral
                         }
-                        PopText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: row.modelData.text
-                            color: row.modelData.enabled ? Theme.text : Qt.alpha(Theme.text, 0.35)
-                            size: 14
-                        }
-                    }
-
-                    PopText { // submenu marker
-                        visible: !row.modelData.isSeparator && row.modelData.hasChildren
-                        anchors.right: parent.right
-                        anchors.rightMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "›"
-                        color: Theme.agent
-                        size: 15
-                    }
-
-                    HoverHandler { id: rowHover }
-                    TapHandler {
-                        enabled: !row.modelData.isSeparator && row.modelData.enabled
-                        onTapped: {
+                        onClicked: {
                             if (row.modelData.hasChildren) {
                                 root.stack = root.stack.concat([row.modelData])
                             } else {

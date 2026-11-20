@@ -167,7 +167,9 @@ Overlay {
 
                 HoverHandler { // has the pointer moved since the rows last changed?
                     onPointChanged: {
-                        const p = point.position
+                        // in the window, not in the list: the card slides a
+                        // few pixels as it opens, under a pointer that has not moved
+                        const p = point.scenePosition
                         if (!root.pointerSeen) { root.pointerSeen = true; root.pointerAt = p; return }
                         if (Math.abs(p.x - root.pointerAt.x) + Math.abs(p.y - root.pointerAt.y) > 3) root.pointerLive = true
                     }

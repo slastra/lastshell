@@ -46,6 +46,9 @@ Item {
     signal clicked()
 
     width: parent ? parent.width : 0
+    // what the row would need on one line: a menu sizes its card by this
+    implicitWidth: 2 * pad + (lead.width > 0 ? lead.width + Theme.gap : 0) + name.implicitWidth
+        + (tail.width > 0 ? tail.width + Theme.gap : 0)
     implicitHeight: head.height + (under.height > 0 ? Theme.gapTight + under.height : 0)
 
     Item {
