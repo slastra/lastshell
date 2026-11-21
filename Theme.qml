@@ -191,6 +191,7 @@ Singleton {
     readonly property int gapLoose: 12    // between the sections of a large panel
     readonly property int gapWide: 24     // between the bare glyphs of a transport
     readonly property int rowGap: 2       // between the plates of a list
+    readonly property int rowPad: 6       // between a row's plate and what is on it, on every side
     readonly property int barH: 6         // every level bar
     readonly property int barSlot: 14     // the room a bar sits in, which is what the pointer grabs
     readonly property int graphH: 56

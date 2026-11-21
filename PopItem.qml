@@ -39,7 +39,7 @@ Item {
     property bool plated: true
     // how far the plate reaches past the text on each side, so the text
     // itself stays on the sheet's edge; 0 inside a clipped list
-    property int bleed: 6
+    property int bleed: Theme.rowPad
     readonly property int pad: bleed > 0 ? 0 : Theme.gap
     property bool roomy: Theme.roomyOf(root)
     readonly property bool hovered: hover.hovered
@@ -54,9 +54,13 @@ Item {
     Item {
         id: head
         width: parent.width
-        // a row the pointer can hit has a floor; a row of plain facts is as
-        // tall as its text
-        height: root.interactive ? Math.max(Theme.rowH(root.roomy), words.height + 10) : words.height
+        // A row the pointer can hit has a floor, and keeps the plate's
+        // padding above and below whatever is tallest on it, the mark
+        // included (a ring beside two lines). A row of plain facts is as
+        // tall as its text.
+        height: root.interactive
+            ? Math.max(Theme.rowH(root.roomy), Math.max(words.height, lead.height) + 2 * Theme.rowPad)
+            : Math.max(words.height, lead.height)
 
         RowPlate {
             visible: root.plated
