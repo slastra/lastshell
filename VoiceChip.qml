@@ -220,15 +220,15 @@ Chip {
         Divider { width: parent.width }
         Row {
             spacing: Theme.gap
-            PopAction { icon: "mic"; text: "Dictate"; hint: "super x"; onClicked: Voice.dictate(false) }
-            PopAction { icon: "corner-down-left"; text: "Dictate and send"; hint: "⇧ super x"; onClicked: Voice.dictate(true) }
+            PopAction { icon: "mic"; text: "Dictate"; onClicked: Voice.dictate(false) }
+            PopAction { icon: "corner-down-left"; text: "Dictate and send"; onClicked: Voice.dictate(true) }
         }
         Row {
             visible: !Reader.active || !Voice.up
             spacing: Theme.gap
             PopAction {
                 visible: !Reader.active
-                icon: "audio-lines"; text: "Read selection"; hint: "super t"
+                icon: "audio-lines"; text: "Read selection"
                 onClicked: Reader.read()
             }
             PopAction {
