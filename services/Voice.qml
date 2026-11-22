@@ -47,10 +47,9 @@ Singleton {
         return "idle"
     }
 
-    // One colour per voice, everywhere: deskdoc speaks (and thinks) in the
-    // shell's own rose, Claude in iris, the reader in foam (as it always has);
-    // listening is gold (lastshell's "needs you"), dictating love (the
-    // recorder's REC).
+    // One color per voice, everywhere: deskdoc speaks (and thinks) in the
+    // accent, Claude in the agent role, the reader in ok; listening is warn
+    // (lastshell's "needs you"), dictating crit (the recorder's REC).
     function tone(w) {
         return ({ deskdoc: Theme.accent, thinking: Theme.accent, claude: Theme.agent, reader: Theme.ok,
                   listening: Theme.warn, dictating: Theme.crit })[w] ?? Theme.textMuted
@@ -78,6 +77,7 @@ Singleton {
     function setMic(on) { send({ op: "mic", enabled: on }) }
     function stopSpeaking() { send({ op: "stop" }) }
     function setClaudeQuiet(quiet) { send({ op: "flag", name: "claude_quiet", on: quiet }) }
+    function start() { Quickshell.execDetached(["systemctl", "--user", "start", "deskvoice"]) }
     // A channel's voice from now on (deskvoice remembers it), then a line in it
     // so you hear what you picked; picking again cuts the last preview short.
     function pickVoice(channel, name) {

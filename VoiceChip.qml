@@ -3,15 +3,17 @@ import QtQuick
 // The desk's voice, in one chip (services/Voice.qml for deskvoice,
 // services/Reader.qml for the narrator). It replaces the reader chip.
 //
-// One mouth, many voices: the chip's border lights in the colour of whoever
-// has the floor, and the mark beside it steps while they talk. deskdoc is
-// rose, Claude iris, the reader foam, the open mic gold, dictation love.
-// Idle it is just the mark, muted; with the wake word off, a struck mic.
+// One mouth, many voices: the chip's rule lights in the color of whoever
+// has the floor, and the mark beside it steps while they talk (Voice.tone:
+// deskdoc the accent, Claude the agent role, the reader ok, the open mic
+// warn, dictation crit). Idle it is just the mark, muted; with the wake
+// word off, a struck mic.
 //
 // Click: stop deskdoc or Claude mid-sentence, else play-pause the reader.
 // Right-click: the wake word on or off. Wheel: skip passages while reading.
-// The popout holds the rest: what's being said or heard right now, the three
-// voices, the reader's player, dictation, recent exchanges, the switches.
+// The popout holds the rest, in the popout order: what is being said or
+// heard and the reader's player, then the three voices (a click picks each
+// one's voice), the last few exchanges, and the controls.
 Chip {
     id: root
     edge: "bottom"
@@ -100,6 +102,32 @@ Chip {
     }
 
     // --- popout ----------------------------------------------------------------
+    // The popout's verdict: what the voice is doing, in that voice's color.
+    // Which voice it is shows on its lane, where the mark moves.
+    readonly property string verdict: {
+        if (!Voice.up) return "Not running"
+        switch (who) {
+        case "dictating": return "Dictating"
+        case "listening": return "Listening"
+        case "thinking": return Voice.thinking === "dictation" ? "Typing" : "Thinking"
+        case "deskdoc": case "claude": return "Speaking"
+        case "reader": return Reader.starting ? "Starting" : Reader.finished ? "Done" : Reader.playing ? "Reading" : "Paused"
+        }
+        return Voice.readerHeld ? "Reader held" : ""
+    }
+    // a voice's name, as its list labels it, without the "(American female)"
+    function voiceName(lane, key) {
+        const list = lane === "reader" ? Reader.voices : root.laneVoices(lane)
+        const label = list.find(v => v.key === key)?.label ?? key.replace(/^kokoro-/, "").replace(/^[a-z]{2}_/, "")
+        const name = label.replace(/\s*\(.*\)$/, "")
+        return name.charAt(0).toUpperCase() + name.slice(1)
+    }
+    readonly property var lanes: [
+        { id: "deskdoc", name: "Deskdoc" },
+        { id: "claude", name: "Claude" },
+        { id: "reader", name: "Reader" },
+    ].filter(l => Voice.up || l.id === "reader")
+
     Popout {
         id: pop
         owner: root
@@ -107,23 +135,29 @@ Chip {
 
         sheetWidth: Theme.popL
         title: "Voice"
-        // only what is out of the ordinary; the switches below say the rest
-        status: !Voice.up ? "Not running" : Voice.readerHeld ? "Reader held" : Voice.ducking ? "Ducking" : ""
-        tone: !Voice.up ? Theme.crit : Theme.neutral
+        status: root.verdict
+        tone: !Voice.up ? Theme.crit : root.active ? root.tone : Theme.neutral
         click: root.talking ? "stop speech" : Reader.active ? "pause the reader" : ""
-        rightClick: "wake word"
+        rightClick: Voice.up ? "wake word" : ""
         scroll: Reader.active ? "reader passage" : ""
 
-        VoiceNow { who: root.who; markMode: root.markMode; active: root.active; tone: root.tone }
+        // what is being said or heard right now; the reader shows its own
+        VoiceNow {
+            visible: ["deskdoc", "claude", "listening", "thinking", "dictating"].includes(root.who)
+            who: root.who; markMode: root.markMode; tone: root.tone
+        }
+        Loader {
+            active: Reader.active
+            visible: active
+            width: parent.width
+            sourceComponent: ReaderPanel { live: pop.showing }
+        }
+        Divider { width: parent.width; visible: root.active || Reader.active }
 
-        // the three voices, each in its color; a click opens its voice list
-        SectionLabel { text: "voices" }
+        // the voices: each lane's mark in its color, moving while it has the
+        // floor; a click opens its voice list under it
         Repeater {
-            model: [
-                { id: "deskdoc", name: "Deskdoc", voice: Voice.voices.assistant ?? "af_nicole" },
-                { id: "claude", name: "Claude", voice: Voice.voices.cue ?? "ff_siwis" },
-                { id: "reader", name: "Reader", voice: (Reader.config.voice || "kokoro-bm_george").replace(/^kokoro-/, "") },
-            ]
+            model: root.lanes
             PopItem {
                 id: lane
                 required property var modelData
@@ -134,17 +168,26 @@ Chip {
                     : Voice.status.queued?.[modelData.id === "deskdoc" ? "assistant" : "cue"] ?? 0
                 interactive: true
                 selected: picking
-                icon: on ? "circle-dot" : "circle"
-                iconTone: Voice.tone(modelData.id)
-                tone: on ? Voice.tone(modelData.id) : Theme.text
+                leading: VoiceMark {
+                    mode: !lane.on ? "idle" : root.who === "thinking" ? "thinking"
+                        : lane.modelData.id !== "reader" || Reader.playing ? "speaking" : "idle"
+                    tone: Voice.tone(lane.modelData.id)
+                }
+                tone: lane.on ? Voice.tone(modelData.id) : Theme.text
                 title: modelData.name
                 subtitle: waiting > 0 ? `${waiting} waiting` : ""
-                trailing: modelData.voice
+                trailing: root.voiceName(modelData.id, root.laneCurrent(modelData.id))
+                trailingItem: LucideIcon {
+                    name: lane.picking ? "chevron-up" : "chevron-down"
+                    size: Theme.iconS
+                    color: Theme.neutral
+                }
                 onClicked: root.pickingLane = picking ? "" : modelData.id
+                // no height of its own: a Loader with one forces it on the
+                // list, which was then squashed to the 0 it had before loading
                 Loader {
                     active: lane.picking
                     width: parent.width
-                    height: active && item ? item.height : 0
                     sourceComponent: VoicePicker {
                         voices: root.laneVoices(lane.modelData.id)
                         current: root.laneCurrent(lane.modelData.id)
@@ -154,34 +197,10 @@ Chip {
             }
         }
 
-        // the reader's player while reading; a way to start one otherwise
-        SectionLabel { text: "reader" }
-        Loader {
-            active: Reader.active
-            visible: active
-            width: parent.width
-            sourceComponent: ReaderPanel { live: pop.showing }
-        }
-        PopAction {
-            visible: !Reader.active
-            icon: "audio-lines"; text: "Read selection"; hint: "super t"
-            onClicked: Reader.read()
-        }
-
-        SectionLabel { text: "dictation" }
-        PopReading {
-            caption: "or say “ok computer, dictate …”; end with “enter” to send"
-            Row {
-                spacing: Theme.gap
-                PopAction { icon: "mic"; text: "Dictate"; hint: "super x"; onClicked: Voice.dictate(false) }
-                PopAction { icon: "corner-down-left"; text: "Dictate and send"; hint: "⇧ super x"; onClicked: Voice.dictate(true) }
-            }
-        }
-
         // recent: what you said, what was said back, what got typed
-        SectionLabel { text: "recent"; visible: Voice.recent.length > 0 }
+        Divider { width: parent.width; visible: Voice.recent.length > 0 }
         Repeater {
-            model: Voice.recent.slice(-5).reverse()
+            model: Voice.recent.slice(-3).reverse()
             PopItem {
                 id: said
                 required property var modelData
@@ -198,15 +217,35 @@ Chip {
             }
         }
 
+        // the controls: the two ways to dictate, then reading, then the switches
         Divider { width: parent.width }
-
+        Row {
+            spacing: Theme.gap
+            PopAction { icon: "mic"; text: "Dictate"; hint: "super x"; onClicked: Voice.dictate(false) }
+            PopAction { icon: "corner-down-left"; text: "Dictate and send"; hint: "⇧ super x"; onClicked: Voice.dictate(true) }
+        }
+        Row {
+            visible: !Reader.active || !Voice.up
+            spacing: Theme.gap
+            PopAction {
+                visible: !Reader.active
+                icon: "audio-lines"; text: "Read selection"; hint: "super t"
+                onClicked: Reader.read()
+            }
+            PopAction {
+                visible: !Voice.up
+                icon: "power"; text: "Start deskvoice"
+                onClicked: Voice.start()
+            }
+        }
         PopSwitch {
+            visible: Voice.up
             label: "Wake word"
             on: Voice.micOn
-            enabled: Voice.up
             onClicked: Voice.setMic(!on)
         }
         PopSwitch {
+            visible: Voice.up
             label: "Claude speaks"
             on: !Voice.claudeQuiet
             onClicked: Voice.setClaudeQuiet(on)

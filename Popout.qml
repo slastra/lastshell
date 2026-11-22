@@ -29,7 +29,7 @@ import QtQuick
 //   PopText       prose
 //
 // and from the instruments, which draw themselves from Theme's tokens: the
-// graphs, Calendar, ThreatRibbon, StormMap, VoiceNow, ReaderPanel.
+// graphs, Calendar, ThreatRibbon, StormMap, VoiceNow, VoiceMark, ReaderPanel.
 //
 // What goes where:
 //

@@ -105,6 +105,8 @@ QtObject {
         "skip-back":     "\ue15f",
         "skip-forward":  "\ue160",
         "chevron-left":  "\ue06e",
+        "chevron-down":  "\ue06d",
+        "chevron-up":    "\ue070",
         "audio-lines":   "\ue55a",
         // mixer
         "sliders-horizontal": "\ue29a",

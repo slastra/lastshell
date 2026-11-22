@@ -23,7 +23,7 @@ KIT = {
 ATOMS = {"LucideIcon", "RingIcon", "Badge", "StateDot", "Repeater", "Loader", "Row"}
 # drawn things with a body of their own; each is one file, built from tokens
 INSTRUMENTS = {
-    "Calendar", "ThreatRibbon", "StormMap", "VoiceNow", "ReaderPanel", "VoicePicker",
+    "Calendar", "ThreatRibbon", "StormMap", "VoiceNow", "VoiceMark", "ReaderPanel", "VoicePicker",
     "NetGraph", "TempGraph", "PresenceGraph", "BatteryGraph", "TorSpark",
 }
 ALLOWED = KIT | ATOMS | INSTRUMENTS
