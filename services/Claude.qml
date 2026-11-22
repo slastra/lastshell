@@ -15,7 +15,9 @@ Singleton {
     property var quota: ({ frames: [], worstPct: 0, stale: false })
 
     FileView {
-        path: Quickshell.env("XDG_RUNTIME_DIR") + "/lastshell-claude.json"
+        // LASTSHELL_CLAUDE_SNAPSHOT: a test harness's own file
+        path: Quickshell.env("LASTSHELL_CLAUDE_SNAPSHOT")
+            || Quickshell.env("XDG_RUNTIME_DIR") + "/lastshell-claude.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: parse()
