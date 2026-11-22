@@ -53,7 +53,10 @@ Item {
     // height it animates) gets none here. A fixed gap that came and went
     // with it made a fold jump by the gap at each end, and two folds
     // trading places grow by it midway.
-    readonly property int detailGap: under.children.length > 0 && under.children[0].leadIn !== undefined ? 0 : Theme.gapTight
+    // It also runs the plate's full width, edge to edge with the row's
+    // plate above it, where any other detail hangs under the text.
+    readonly property bool folds: under.children.length > 0 && under.children[0].leadIn !== undefined
+    readonly property int detailGap: folds ? 0 : Theme.gapTight
     implicitHeight: head.height + (under.height > 0 ? detailGap + under.height : 0)
 
     Item {
@@ -160,8 +163,8 @@ Item {
     Item {
         id: under
         y: head.height + root.detailGap
-        x: words.x
-        width: root.width - x
+        x: root.folds ? -root.bleed : words.x
+        width: root.folds ? root.width + 2 * root.bleed : root.width - x
         height: childrenRect.height
     }
 }
