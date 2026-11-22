@@ -51,6 +51,7 @@ Chip {
     function lanePick(id, key) {
         if (id === "reader") Reader.pickVoice(key)
         else Voice.pickVoice(id === "deskdoc" ? "assistant" : "cue", key)
+        pickingLane = ""     // a pick closes the drawer: its header has moved up out from under the hand
     }
 
     readonly property string markMode: who === "dictating" ? "dictating"
@@ -131,7 +132,7 @@ Chip {
     Popout {
         id: pop
         owner: root
-        onShowingChanged: if (!showing) root.pickingLane = ""
+        onShowingChanged: if (showing) Reader.wake(); else root.pickingLane = ""
 
         sheetWidth: Theme.popL
         title: "Voice"
@@ -183,12 +184,10 @@ Chip {
                     color: Theme.neutral
                 }
                 onClicked: root.pickingLane = picking ? "" : modelData.id
-                // no height of its own: a Loader with one forces it on the
-                // list, which was then squashed to the 0 it had before loading
-                Loader {
-                    active: lane.picking
-                    width: parent.width
-                    sourceComponent: VoicePicker {
+                // a click opens its voice list under it
+                Drawer {
+                    open: lane.picking
+                    content: VoicePicker {
                         voices: root.laneVoices(lane.modelData.id)
                         current: root.laneCurrent(lane.modelData.id)
                         onPicked: key => root.lanePick(lane.modelData.id, key)

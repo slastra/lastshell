@@ -24,7 +24,7 @@ ListView {
         width: root.width
         bleed: 0                     // the list clips at its edge
         interactive: true
-        title: modelData.label
+        title: modelData.label.charAt(0).toUpperCase() + modelData.label.slice(1)   // the reader's come lowercase
         selected: modelData.key === root.current
         onClicked: root.picked(modelData.key)
     }

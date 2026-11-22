@@ -22,7 +22,7 @@ import QtQuick
 //   PopLevel      a name and value on a line, the bar under it
 //   PopReading    the same line over any other picture: a graph, a Segmented
 //   KeyValueRow   a fact: key left, value right
-//   PopItem       a row of a list
+//   PopItem       a row of a list;  Drawer  what a row opens under it
 //   PopSwitch     a setting
 //   PopAction     a button;  Segmented  one of n
 //   Divider       between groups;  SectionLabel  starts a named one

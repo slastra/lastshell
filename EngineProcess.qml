@@ -15,6 +15,9 @@ Process {
         else { pending = pending.concat([line]); running = true }
     }
 
+    // start it with nothing to say, for what it announces at start
+    function wake() { if (!running) running = true }
+
     stdinEnabled: true
     onStarted: {
         for (const line of pending) write(line + "\n")

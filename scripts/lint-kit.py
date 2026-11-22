@@ -17,7 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 KIT = {
     "Popout", "KeyValueRow", "PopReading", "PopLevel", "PopItem", "PopSwitch",
-    "PopAction", "Segmented", "Divider", "SectionLabel", "PopText",
+    "PopAction", "Segmented", "Drawer", "Divider", "SectionLabel", "PopText",
 }
 # atoms that go in a part's slots, and the flow types that hold parts
 ATOMS = {"LucideIcon", "RingIcon", "Badge", "StateDot", "Repeater", "Loader", "Row"}

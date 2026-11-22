@@ -32,6 +32,7 @@ PopoutHeader 1.0 PopoutHeader.qml
 KeyValueRow 1.0 KeyValueRow.qml
 PopNote 1.0 PopNote.qml
 PopSwitch 1.0 PopSwitch.qml
+Drawer 1.0 Drawer.qml
 RowPlate 1.0 RowPlate.qml
 PopReading 1.0 PopReading.qml
 PopLevel 1.0 PopLevel.qml

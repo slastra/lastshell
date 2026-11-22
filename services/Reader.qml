@@ -32,6 +32,9 @@ Singleton {
     readonly property real speed: config.speed ?? 1
 
     function send(cmd) { proc.send(cmd) }
+    // The voice list and config only arrive once the engine runs, so a
+    // popout that shows them wakes it (0.2 s, then it idles).
+    function wake() { proc.wake() }
 
     function read() { preparing = true; send("read") }
     function toggle() { if (active) send("toggle") }
