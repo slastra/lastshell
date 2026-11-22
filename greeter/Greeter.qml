@@ -3,15 +3,23 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Greetd
 import QtQuick
-import ".."  // lastshell root module: Theme, Chip, LucideIcon, ValueText
+import ".."             // lastshell root module: Theme, Chip, ChipRow, Card, PopText, RowPlate, …
+import "../overlays"    // ModalFooter
+import "../overlays/Hints.js" as Hints
 
-// lastshell's ninth modal: the login screen. Same tab chips on the screen
-// edges, same card chrome, same header idiom (identity icon › chevron ›
-// text + rose caret), same gliding rose outline for picking a session.
+// The login screen, built from the shell's own parts: the host and the
+// clock as bar zones on the top edge, the power actions as a zone on the
+// bottom, and a modal card in the middle (header band, the secret field,
+// session rows, the footer's key hints). Colors, shape and font are the
+// desktop's: the greeter user cannot read ~/.config, so tint's greeter hook
+// copies the scheme and shape to /var/lib/lastshell-greeter/look on every
+// `tint apply`, and hyprland-greeter.lua points LASTSHELL_SCHEME and
+// LASTSHELL_SHAPE there. Without them Theme falls back to Vague on black.
+//
 // Speaks greetd through Quickshell.Services.Greetd; with no greetd socket
 // it runs as a demo (password "pass" succeeds) so it can be previewed in a
-// nested compositor. Entry point is ../greeter.qml so the lastshell root
-// module (Theme, Chip, LucideIcon, ValueText) is in scope.
+// nested compositor. Entry point is ../greeter.qml so the root module is
+// in scope.
 Scope {
     id: root
 
@@ -23,7 +31,6 @@ Scope {
     readonly property bool demo: !Greetd.available
     readonly property string stateFile:
         Quickshell.env("LASTSHELL_GREETER_STATE") || "/var/lib/lastshell-greeter/state.json"
-    readonly property string bg: "#13111e"   // = hyprland.lua misc.background_color
 
     property var users: []
     property var sessions: []
@@ -52,7 +59,7 @@ Scope {
 
     // ── data ─────────────────────────────────────────────────────────────
     FileView { id: hostView; path: "/etc/hostname"; blockLoading: true }
-    FileView { id: stateView; path: root.stateFile; blockLoading: true }
+    FileView { id: stateView; path: root.stateFile; blockLoading: true; printErrors: false }
     property var saved: ({})
     Component.onCompleted: {
         const h = hostView.text().trim(); if (h) hostname = h
@@ -182,90 +189,90 @@ Scope {
     PanelWindow {
         id: win
         anchors { top: true; bottom: true; left: true; right: true }
-        color: root.bg
+        color: Theme.base
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "lastshell-greeter"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-        // top-left: host chip, the same shape as the bar's clock chip
-        Chip {
-            edge: "top"
+        // top-left: the host, a zone on the top edge as the bar has them
+        ChipRow {
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.leftMargin: 8
-            Row {
-                height: parent.height
-                spacing: 9; leftPadding: 12; rightPadding: 12
-                LucideIcon { anchors.verticalCenter: parent.verticalCenter; name: "terminal"; color: Theme.accent }
-                ValueText { text: root.hostname }
+            plate: true
+            Chip {
+                edge: "top"
+                ChipBody {
+                    LucideIcon { anchors.verticalCenter: parent.verticalCenter; name: "terminal"; color: Theme.accent }
+                    ValueText { text: root.hostname }
+                }
             }
         }
 
-        // top-right: the clock chip, hour-hand face and all
-        Chip {
-            edge: "top"
+        // top-right: the clock, the bar's hour-hand face and all
+        ChipRow {
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.rightMargin: 8
-            SystemClock { id: clock; precision: SystemClock.Minutes }
-            Row {
-                height: parent.height
-                spacing: 9; leftPadding: 12; rightPadding: 12
-                ValueText { text: Qt.formatDateTime(clock.date, "ddd, dd MMM   hh:mm AP") }
-                Canvas {
-                    id: face
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 18; height: 18
-                    readonly property real hour12: (clock.date.getHours() % 12) + clock.date.getMinutes() / 60
-                    onHour12Changed: requestPaint()
-                    onPaint: {
-                        const ctx = getContext("2d"); ctx.reset()
-                        const c = width / 2, r = c - 1.5
-                        ctx.lineWidth = 1.5; ctx.strokeStyle = Qt.alpha(Theme.text, 0.35)
-                        ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.stroke()
-                        ctx.beginPath(); ctx.moveTo(c, c - r); ctx.lineTo(c, c - r + 2.5); ctx.stroke()
-                        const a = hour12 / 12 * 2 * Math.PI - Math.PI / 2
-                        ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.strokeStyle = Theme.accent
-                        ctx.beginPath(); ctx.moveTo(c, c)
-                        ctx.lineTo(c + Math.cos(a) * r * 0.62, c + Math.sin(a) * r * 0.62); ctx.stroke()
-                        ctx.fillStyle = Theme.accent
-                        ctx.beginPath(); ctx.arc(c, c, 1.5, 0, 2 * Math.PI); ctx.fill()
+            plate: true
+            Chip {
+                edge: "top"
+                SystemClock { id: clock; precision: SystemClock.Minutes }
+                ChipBody {
+                    ValueText { text: Qt.formatDateTime(clock.date, "ddd, dd MMM   hh:mm AP") }
+                    Canvas {
+                        id: face
+                        Connections { target: Theme; function onSchemeChanged() { face.requestPaint() } }
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 18; height: 18
+                        readonly property real hour12: (clock.date.getHours() % 12) + clock.date.getMinutes() / 60
+                        onHour12Changed: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d"); ctx.reset()
+                            const c = width / 2, r = c - 1.5
+                            ctx.lineWidth = 1.5; ctx.strokeStyle = Theme.textFaint
+                            ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.stroke()
+                            ctx.beginPath(); ctx.moveTo(c, c - r); ctx.lineTo(c, c - r + 2.5); ctx.stroke()
+                            const a = hour12 / 12 * 2 * Math.PI - Math.PI / 2
+                            ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.strokeStyle = Theme.accent
+                            ctx.beginPath(); ctx.moveTo(c, c)
+                            ctx.lineTo(c + Math.cos(a) * r * 0.62, c + Math.sin(a) * r * 0.62); ctx.stroke()
+                            ctx.fillStyle = Theme.accent
+                            ctx.beginPath(); ctx.arc(c, c, 1.5, 0, 2 * Math.PI); ctx.fill()
+                        }
                     }
                 }
             }
         }
 
-        // bottom: hint chips, the two on the right are live buttons
-        Row {
+        // bottom: the actions, each a live button with its key
+        ChipRow {
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 8
-            HintChip { icon: "corner-down-left"; label: "login" }
-            HintChip { icon: "arrow-up-down"; label: "session" }
-            HintChip { icon: "user"; label: "F1 user"; onClicked: root.editUser() }
-            HintChip { icon: "rotate-ccw"; label: "F2 reboot"; accent: Theme.warn; onClicked: root.power("reboot") }
-            HintChip { icon: "power"; label: "F3 power off"; accent: Theme.crit; onClicked: root.power("poweroff") }
+            plate: true
+            edge: "bottom"
+            ActionChip { icon: "user"; key: "F1"; label: "user"; onClicked: root.editUser() }
+            ActionChip { icon: "rotate-ccw"; key: "F2"; label: "reboot"; role: Theme.warn; onClicked: root.power("reboot") }
+            ActionChip { icon: "power"; key: "F3"; label: "power off"; role: Theme.crit; onClicked: root.power("poweroff") }
         }
 
         // ── the card ────────────────────────────────────────────────────
-        Rectangle {
+        Card {
             id: card
+            roomy: true
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -24
             width: 560
             implicitHeight: body.implicitHeight + 4
-            radius: Theme.overlayRadius
-            color: Theme.surface
-            border.color: Theme.border
-            border.width: 2
             focus: true
 
-            // entrance, the same as an overlay opening
-            opacity: 0; scale: 0.97
-            Component.onCompleted: { opacity = 1; scale = 1 }
+            // entrance, the same as a modal opening
+            opacity: 0
+            property real rise: 10
+            anchors.verticalCenterOffset: -24 + rise
+            Component.onCompleted: { opacity = 1; rise = 0 }
             Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-            Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            Behavior on rise { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
             // a bad password: the card flinches
             property real jolt: 0
@@ -311,7 +318,10 @@ Scope {
                     if (/[a-z]/i.test(event.text))
                         root.capsLock = (event.text === event.text.toUpperCase()) !== !!(event.modifiers & Qt.ShiftModifier)
                     if (root.phase === "user") root.user += event.text
-                    else if (root.phase === "password") root.password += event.text
+                    else if (root.phase === "password") {
+                        if (root.messageIsError) root.message = ""   // a new try: the last one's verdict goes
+                        root.password += event.text
+                    }
                     else return
                 }
                 else return
@@ -320,50 +330,53 @@ Scope {
 
             Column {
                 id: body
-                anchors.fill: parent
-                anchors.margins: 2
+                x: 2; y: 2
+                width: parent.width - 4
 
-                // ── header: who
-                Rectangle {
-                    width: parent.width; height: 54
-                    topLeftRadius: 6; topRightRadius: 6
-                    color: Theme.overlay
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: root.editUser() }
-                    Row {
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: 18; spacing: 12
-                        LucideIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "user"; font.pixelSize: 18
-                            color: root.phase === "user" ? Theme.accent : Qt.alpha(Theme.text, 0.45)
-                        }
-                        LucideIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "chevron-right"; font.pixelSize: 14; color: Qt.alpha(Theme.text, 0.35)
-                        }
+                // ── header: who, the modal header band
+                Item {
+                    width: parent.width
+                    height: 54 + Theme.hairline
+                    Rectangle {
+                        width: parent.width; height: 54
+                        topLeftRadius: Theme.bandRadius; topRightRadius: Theme.bandRadius
+                        color: Theme.overlay
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: root.editUser() }
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 2
-                            Text {
+                            x: 18; spacing: 12
+                            LucideIcon {
                                 anchors.verticalCenter: parent.verticalCenter
-                                font.family: Theme.fontFamily; font.pixelSize: 17
-                                color: root.phase === "user" ? Theme.text : Qt.alpha(Theme.text, 0.8)
-                                text: root.user || (root.phase === "user" ? "" : "who?")
+                                name: "user"; font.pixelSize: 18
+                                color: root.phase === "user" ? Theme.accent : Theme.textMuted
                             }
-                            Caret { on: root.phase === "user" }
+                            LucideIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "chevron-right"; font.pixelSize: 14; color: Theme.textFaint
+                            }
+                            Row {
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                PopText {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    role: "input"; font.bold: true
+                                    color: root.phase === "user" || root.user ? Theme.text : Theme.textFaint
+                                    text: root.user || (root.phase === "user" ? "" : "who?")
+                                }
+                                Caret { on: root.phase === "user" }
+                            }
+                        }
+                        PopText { // the host, right-aligned and quiet
+                            anchors.right: parent.right; anchors.rightMargin: 18
+                            anchors.verticalCenter: parent.verticalCenter
+                            role: "body"; color: Theme.subdued
+                            text: "@" + root.hostname
                         }
                     }
-                    Text { // hostname, right-aligned and quiet
-                        anchors.right: parent.right; anchors.rightMargin: 18
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.family: Theme.fontFamily; font.pixelSize: 13
-                        color: Qt.alpha(Theme.text, 0.35)
-                        text: "@" + root.hostname
-                    }
+                    Rectangle { y: 54; width: parent.width; height: Theme.hairline; color: Theme.seam }
                 }
-                Rectangle { width: parent.width; height: 1; color: Qt.alpha("#000000", 0.35) }
 
-                // ── secret: the same field treatment as the row above
+                // ── the secret: the field the polkit prompt shares
                 Rectangle {
                     width: parent.width; height: 54
                     color: Theme.overlay
@@ -381,124 +394,121 @@ Scope {
                                 : root.scanning ? "fingerprint" : "key-round"
                             color: root.phase === "busy" || root.phase === "launch" ? Theme.ok
                                  : root.messageIsError && root.message ? Theme.crit
-                                 : root.phase === "password" ? Theme.accent : Qt.alpha(Theme.text, 0.45)
+                                 : root.phase === "password" ? Theme.accent : Theme.textMuted
                         }
                         LucideIcon {
                             anchors.verticalCenter: parent.verticalCenter
-                            name: "chevron-right"; font.pixelSize: 14; color: Qt.alpha(Theme.text, 0.35)
+                            name: "chevron-right"; font.pixelSize: 14; color: Theme.textFaint
                         }
                         Item { // typed value, caret at its end, ghost prompt after the caret
                             anchors.verticalCenter: parent.verticalCenter
                             height: 22
                             width: value.implicitWidth + (value.text ? 2 : 0) + 2
                                  + (ghost.visible ? ghost.implicitWidth + 8 : 0) + (pulse.visible ? 14 : 0)
-                            Text {
+                            PopText {
                                 id: value
                                 anchors.verticalCenter: parent.verticalCenter
-                                font.family: Theme.fontFamily; font.pixelSize: 17
-                                color: root.phase === "password" ? Theme.text : Qt.alpha(Theme.text, 0.6)
+                                role: "input"
+                                color: root.phase === "password" ? Theme.text : Theme.textMuted
                                 text: root.phase === "busy" ? "authenticating"
                                     : root.phase === "launch" ? "starting " + (root.sessions[root.sessionIndex]?.name ?? "")
                                     : root.echo ? root.password : "●".repeat(root.password.length)
-                                Behavior on color { ColorAnimation { duration: Theme.animDuration } }
                             }
                             Caret {
                                 id: caret
                                 x: value.implicitWidth + (value.text ? 2 : 0)
                                 on: root.phase === "password"
                             }
-                            Text { // the prompt as a ghost: it never captures the caret
+                            PopText { // the prompt as a ghost: it never captures the caret
                                 id: ghost
                                 x: caret.x + 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: (root.phase === "password" || root.phase === "user") && !root.password
-                                font.family: Theme.fontFamily; font.pixelSize: 17
-                                color: Qt.alpha(Theme.text, 0.3)
+                                role: "input"; color: Qt.alpha(Theme.text, 0.3)
                                 text: root.scanning ? "touch the sensor, or type a password" : root.prompt
                             }
                             Pulse { id: pulse; x: value.implicitWidth + 8; on: root.phase === "busy" || root.phase === "launch" }
                         }
                     }
+                    PopText { // caps lock, right-aligned in the field
+                        anchors.right: parent.right; anchors.rightMargin: 18
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.capsLock
+                        role: "meta"; color: Theme.warn
+                        text: "caps lock"
+                    }
                 }
-                Rectangle { width: parent.width; height: 1; color: Qt.alpha("#000000", 0.35) }
 
-                // ── sessions: rows under a gliding rose outline
+                // ── what greetd and PAM say, under the field
                 Item {
                     width: parent.width
-                    readonly property int rowH: 40
-                    height: Math.max(1, root.sessions.length) * (rowH + 2) + 18
-                    Rectangle { // the cursor
-                        x: 8; width: parent.width - 16; height: parent.rowH
-                        y: 9 + root.sessionIndex * (parent.rowH + 2)
-                        radius: Theme.innerRadius; color: "transparent"
-                        border.color: Theme.accent; border.width: 2
-                        visible: root.sessions.length > 0
-                        Behavior on y { NumberAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
+                    height: root.message ? status.implicitHeight + 24 : 0
+                    clip: true
+                    Behavior on height { NumberAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
+                    PopText {
+                        id: status
+                        x: 18; y: 12
+                        width: parent.width - 36
+                        role: "body"
+                        wrapMode: Text.Wrap
+                        color: root.messageIsError ? Theme.crit : Theme.textMuted
+                        text: root.message
                     }
-                    Column {
-                        x: 8; y: 9; width: parent.width - 16; spacing: 2
-                        Repeater {
-                            model: root.sessions
-                            delegate: Item {
-                                required property var modelData
-                                required property int index
-                                width: parent.width; height: 40
-                                MouseArea { anchors.fill: parent; onClicked: root.sessionIndex = parent.index; onDoubleClicked: root.submit() }
-                                Row {
+                }
+                Rectangle { width: parent.width; height: Theme.hairline; color: Theme.seam }
+
+                // ── sessions: the modal's rows, the cursor on the chosen one
+                Column {
+                    x: Theme.gap
+                    width: parent.width - 2 * Theme.gap
+                    topPadding: Theme.gap; bottomPadding: Theme.gap
+                    spacing: Theme.rowGap
+                    Repeater {
+                        model: root.sessions
+                        delegate: Item {
+                            id: srow
+                            required property var modelData
+                            required property int index
+                            readonly property bool selected: index === root.sessionIndex
+                            width: parent.width; height: Theme.rowH(true)
+                            RowPlate { anchors.fill: parent; selected: srow.selected; hovered: hit.containsMouse }
+                            MouseArea {
+                                id: hit
+                                anchors.fill: parent; hoverEnabled: true
+                                onClicked: root.sessionIndex = srow.index
+                                onDoubleClicked: root.submit()
+                            }
+                            Row {
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: 14; spacing: 12
+                                LucideIcon {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    x: 14; spacing: 12
-                                    LucideIcon {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        name: "app-window"; font.pixelSize: 15
-                                        color: index === root.sessionIndex ? Theme.accent : Qt.alpha(Theme.text, 0.45)
-                                    }
-                                    Text {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        font.family: Theme.fontFamily; font.pixelSize: 15
-                                        color: index === root.sessionIndex ? Theme.text : Qt.alpha(Theme.text, 0.7)
-                                        text: modelData.name
-                                    }
+                                    name: "app-window"; size: 15
+                                    color: srow.selected ? Theme.accent : Theme.neutral
                                 }
-                                Text {
-                                    anchors.right: parent.right; anchors.rightMargin: 14
+                                PopText {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    font.family: Theme.fontFamily; font.pixelSize: 12
-                                    color: Qt.alpha(Theme.text, 0.3)
-                                    text: modelData.exec.split(" ")[0].replace(/^.*\//, "")
+                                    role: "row"
+                                    color: srow.selected ? Theme.accent : Theme.text
+                                    text: srow.modelData.name
                                 }
+                            }
+                            PopText {
+                                anchors.right: parent.right; anchors.rightMargin: 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                role: "meta"; color: Theme.subdued
+                                text: srow.modelData.exec.split(" ")[0].replace(/^.*\//, "")
                             }
                         }
                     }
                 }
-                Rectangle { width: parent.width; height: 1; color: Qt.alpha("#000000", 0.35) }
 
-                // ── footer: hints, and the message channel
-                Rectangle {
-                    width: parent.width; height: 34
-                    bottomLeftRadius: 6; bottomRightRadius: 6
-                    color: Theme.surface
-                    Text {
-                        anchors.left: parent.left; anchors.leftMargin: 18
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.family: Theme.fontFamily; font.pixelSize: 13
-                        color: root.capsLock ? Theme.warn : Qt.alpha(Theme.text, 0.35)
-                        text: root.capsLock ? "⇪ caps lock is on"
-                            : root.phase === "user" ? "⏎ done · ↑↓ users · esc back"
-                            : root.demo ? "demo · password is  pass" : "⏎ login · ↑↓ session"
-                        Behavior on color { ColorAnimation { duration: Theme.animDuration } }
-                    }
-                    Text {
-                        anchors.right: parent.right; anchors.rightMargin: 18
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width * 0.55
-                        horizontalAlignment: Text.AlignRight
-                        elide: Text.ElideLeft
-                        font.family: Theme.fontFamily; font.pixelSize: 13
-                        color: root.messageIsError ? Theme.crit : Theme.ok
-                        text: root.message
-                        opacity: root.message ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: Theme.animDuration } }
-                    }
+                ModalFooter {
+                    status: root.demo ? "demo · the password is pass" : ""
+                    hints: root.phase === "user"
+                        ? [Hints.move("user"), Hints.enter("done"), Hints.esc("back")]
+                        : [Hints.move("session"), Hints.enter("log in"), Hints.esc("clear")]
+                    count: root.sessions.length + (root.sessions.length === 1 ? " session" : " sessions")
                 }
             }
         }
@@ -512,11 +522,11 @@ Scope {
         visible: on
         SequentialAnimation on opacity {
             running: on; loops: Animation.Infinite
-            NumberAnimation { to: 0; duration: 500 }
-            NumberAnimation { to: 1; duration: 500 }
+            NumberAnimation { to: 0; duration: Theme.blinkDuration }
+            NumberAnimation { to: 1; duration: Theme.blinkDuration }
         }
     }
-    component Pulse: Rectangle { // a breathing foam dot while greetd works
+    component Pulse: Rectangle { // a breathing dot while greetd works
         property bool on: false
         anchors.verticalCenter: parent.verticalCenter
         width: 8; height: 8; radius: 4; color: Theme.ok
@@ -527,15 +537,24 @@ Scope {
             NumberAnimation { to: 1.0; duration: 450; easing.type: Easing.InOutSine }
         }
     }
-    component HintChip: Chip {
+    // A bottom-zone item: glyph, key, verb. The glyph takes its role's color
+    // on hover (warn for reboot, crit for power off), the key reads in the
+    // text color and the verb in the small-print gray, as the footer has them.
+    component ActionChip: Chip {
+        id: act
         property string icon
+        property string key
         property string label
+        property color role: Theme.accent
         edge: "bottom"
-        Row {
-            height: parent.height
-            spacing: 8; leftPadding: 12; rightPadding: 12
-            LucideIcon { anchors.verticalCenter: parent.verticalCenter; name: icon; font.pixelSize: 14; color: Qt.alpha(Theme.text, 0.55) }
-            ValueText { text: label; font.pixelSize: 14; color: Qt.alpha(Theme.text, 0.55) }
+        ChipBody {
+            LucideIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: act.icon; size: 14
+                color: act.hovered ? act.role : Theme.neutral
+            }
+            ValueText { text: act.key; size: 14; color: Theme.text }
+            ValueText { text: act.label; size: 14; color: Theme.subdued }
         }
     }
 }

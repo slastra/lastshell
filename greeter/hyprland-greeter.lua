@@ -26,10 +26,37 @@ else
 end
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
--- The greeter user can't read ~/.local/share/icons, so this needs the theme
--- copied to /usr/share/icons too; without it the login screen draws Adwaita.
-hl.env("XCURSOR_THEME", "BreezeX-RosePine")
-hl.env("HYPRCURSOR_THEME", "BreezeX-RosePine")
+-- The desktop's look, as tint's greeter hook last copied it (the greeter
+-- user cannot read ~/.config): kitty's colors.conf, lastshell's shape.json,
+-- and the generated Tint cursor under icons/. install.sh links icons/ into
+-- the greeter's ~/.local/share and fonts/ into its XDG_DATA_HOME, which is
+-- where hyprcursor, libXcursor and fontconfig look.
+local look = "/var/lib/lastshell-greeter/look"
+local function readable(path)
+	local h = io.open(path)
+	if h then h:close() end
+	return h ~= nil
+end
+hl.env("LASTSHELL_SCHEME", look .. "/colors.conf")
+hl.env("LASTSHELL_SHAPE", look .. "/shape.json")
+
+-- The scheme's background, so the compositor's own fill under the greeter
+-- (before Quickshell paints, and after it exits) is the same black.
+local background = "000000"
+local colors = io.open(look .. "/colors.conf")
+if colors then
+	for line in colors:lines() do
+		local hex = line:match("^%s*background%s+#(%x%x%x%x%x%x)")
+		if hex then background = hex; break end
+	end
+	colors:close()
+end
+
+-- The Tint cursor once the hook has copied it; until then BreezeX-RosePine,
+-- which is in /usr/share/icons. Without either the login screen draws Adwaita.
+local cursor = readable(look .. "/icons/Tint/manifest.hl") and "Tint" or "BreezeX-RosePine"
+hl.env("XCURSOR_THEME", cursor)
+hl.env("HYPRCURSOR_THEME", cursor)
 hl.env("QT_QPA_PLATFORM", "wayland")
 
 hl.config({
@@ -41,7 +68,7 @@ hl.config({
 		disable_hyprland_logo = true,
 		disable_splash_rendering = true,
 		force_default_wallpaper = 0,
-		background_color = "rgb(13111e)",
+		background_color = "rgb(" .. background .. ")",
 	},
 })
 
