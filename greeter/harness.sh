@@ -13,6 +13,7 @@ mkdir -p "$OUT"
 for tool in Hyprland qs grim wtype wlrctl; do command -v "$tool" >/dev/null || { echo "missing $tool" >&2; exit 1; }; done
 
 before=$(ls "$XDG_RUNTIME_DIR/hypr" 2>/dev/null)
+sockets_before=$(cd "$XDG_RUNTIME_DIR" && ls -d wayland-* 2>/dev/null)
 Hyprland --config "$HERE/hyprland-test.lua" >"$OUT/hyprland.log" 2>&1 &
 HYPR_PID=$!
 HIS=""
@@ -27,7 +28,9 @@ for _ in $(seq 1 50); do
     sleep 0.2
     [ -S "$XDG_RUNTIME_DIR/wayland-$HIS" ] && NWL="wayland-$HIS"
     [ -n "$NWL" ] && break
-    for s in "$XDG_RUNTIME_DIR"/wayland-*; do [ -S "$s" ] || continue; n=$(basename "$s"); [ "$n" = "${WAYLAND_DISPLAY:-wayland-1}" ] && continue; NWL=$n; done
+    # only a socket that appeared since launch: another session's nested
+    # compositor has one too, and the tools would drive it instead
+    for s in "$XDG_RUNTIME_DIR"/wayland-*; do [ -S "$s" ] || continue; n=$(basename "$s"); grep -qxF "$n" <<<"$sockets_before" || { NWL=$n; break; }; done
     [ -n "$NWL" ] && break
 done
 [ -n "$NWL" ] || { echo "no nested wayland socket" >&2; kill $HYPR_PID; exit 1; }

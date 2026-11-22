@@ -43,6 +43,7 @@ done
 # window; its own clients get a fresh socket. Instance signatures are dirs in
 # $XDG_RUNTIME_DIR/hypr — diff before/after to find the new one.
 before=$(ls "$XDG_RUNTIME_DIR/hypr" 2>/dev/null)
+sockets_before=$(cd "$XDG_RUNTIME_DIR" && ls -d wayland-* 2>/dev/null)
 Hyprland --config "$REPO/test/hyprland-test.lua" >"$OUT/hyprland.log" 2>&1 &
 HYPR_PID=$!
 
@@ -58,22 +59,19 @@ done
 
 hyp() { HYPRLAND_INSTANCE_SIGNATURE=$HIS hyprctl "$@"; }
 
-# The nested compositor's client socket: env of the Hyprland process.
+# The nested compositor's client socket: the one wayland-* socket that was
+# not there before it started. Never "any socket but the host's": another
+# session's nested compositor (a sway harness, the greeter preview) has one
+# too, and grim, wtype and wlrctl would then drive that session instead.
 NWL=""
 for _ in $(seq 1 50); do
     sleep 0.2
-    NWL=$(tr '\0' '\n' < /proc/$HYPR_PID/environ 2>/dev/null | sed -n 's/^_WAYLAND_DISPLAY_OUT=//p')
-    # Hyprland exports its client display as WAYLAND_DISPLAY to children; read
-    # it from the instance dir instead, which is authoritative.
-    [ -S "$XDG_RUNTIME_DIR/wayland-$HIS" ] && NWL="wayland-$HIS"
-    # Modern Hyprland names it after the instance socket:
+    [ -S "$XDG_RUNTIME_DIR/wayland-$HIS" ] && { NWL="wayland-$HIS"; break; }
     for s in "$XDG_RUNTIME_DIR"/wayland-*; do
         [ -S "$s" ] || continue
         name=$(basename "$s")
-        [ "$name" = "${WAYLAND_DISPLAY:-wayland-1}" ] && continue
-        NWL=$name
+        grep -qxF "$name" <<<"$sockets_before" || { NWL=$name; break 2; }
     done
-    [ -n "$NWL" ] && break
 done
 [ -n "$NWL" ] || { echo "could not find nested wayland socket" >&2; kill $HYPR_PID; exit 1; }
 
