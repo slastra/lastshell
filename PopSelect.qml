@@ -156,7 +156,9 @@ Column {
 
     Item {
         width: parent.width
-        height: Math.max(1, Math.min(root.filtered.length, root.rows)) * (Theme.rowH(false) + list.spacing)
+        // sized by the options, not the matches: typing must not move the
+        // popout, which grows upward, under the hand
+        height: Math.max(1, Math.min(root.options.length, root.rows)) * (Theme.rowH(false) + list.spacing)
 
         ListView {
             id: list

@@ -49,7 +49,12 @@ Item {
     // what the row would need on one line: a menu sizes its card by this
     implicitWidth: 2 * pad + (lead.width > 0 ? lead.width + Theme.gap : 0) + name.implicitWidth
         + (tail.width > 0 ? tail.width + Theme.gap : 0)
-    implicitHeight: head.height + (under.height > 0 ? Theme.gapTight + under.height : 0)
+    // A detail that brings its own lead-in (Drawer: the gap is inside the
+    // height it animates) gets none here. A fixed gap that came and went
+    // with it made a fold jump by the gap at each end, and two folds
+    // trading places grow by it midway.
+    readonly property int detailGap: under.children.length > 0 && under.children[0].leadIn !== undefined ? 0 : Theme.gapTight
+    implicitHeight: head.height + (under.height > 0 ? detailGap + under.height : 0)
 
     Item {
         id: head
@@ -154,7 +159,7 @@ Item {
     }
     Item {
         id: under
-        y: head.height + Theme.gapTight
+        y: head.height + root.detailGap
         x: words.x
         width: root.width - x
         height: childrenRect.height
