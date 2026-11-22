@@ -33,6 +33,7 @@ KeyValueRow 1.0 KeyValueRow.qml
 PopNote 1.0 PopNote.qml
 PopSwitch 1.0 PopSwitch.qml
 Drawer 1.0 Drawer.qml
+PopSelect 1.0 PopSelect.qml
 RowPlate 1.0 RowPlate.qml
 PopReading 1.0 PopReading.qml
 PopLevel 1.0 PopLevel.qml
@@ -79,7 +80,6 @@ singleton Reader 1.0 services/Reader.qml
 ReaderPanel 1.0 ReaderPanel.qml
 singleton Voice 1.0 services/Voice.qml
 VoiceChip 1.0 VoiceChip.qml
-VoicePicker 1.0 VoicePicker.qml
 VoiceMark 1.0 VoiceMark.qml
 VoiceNow 1.0 VoiceNow.qml
 SectionLabel 1.0 SectionLabel.qml

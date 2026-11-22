@@ -117,6 +117,13 @@ Chip {
         return Voice.readerHeld ? "Reader held" : ""
     }
     // a voice's name, as its list labels it, without the "(American female)"
+    // "onyx (American male)", "george (kokoro, British male)": the name
+    // to show, and the rest to show dim and search by
+    function voiceOption(v) {
+        const m = v.label.match(/^(.*?)\s*\((.*)\)$/)
+        const name = m ? m[1] : v.label
+        return { key: v.key, label: name.charAt(0).toUpperCase() + name.slice(1), detail: m ? m[2] : "" }
+    }
     function voiceName(lane, key) {
         const list = lane === "reader" ? Reader.voices : root.laneVoices(lane)
         const label = list.find(v => v.key === key)?.label ?? key.replace(/^kokoro-/, "").replace(/^[a-z]{2}_/, "")
@@ -184,13 +191,16 @@ Chip {
                     color: Theme.neutral
                 }
                 onClicked: root.pickingLane = picking ? "" : modelData.id
-                // a click opens its voice list under it
+                // a click opens a search for its voice under it
                 Drawer {
                     open: lane.picking
-                    content: VoicePicker {
-                        voices: root.laneVoices(lane.modelData.id)
+                    content: PopSelect {
+                        active: lane.picking
+                        noun: "voices"
+                        options: root.laneVoices(lane.modelData.id).map(v => root.voiceOption(v))
                         current: root.laneCurrent(lane.modelData.id)
                         onPicked: key => root.lanePick(lane.modelData.id, key)
+                        onDismissed: root.pickingLane = ""
                     }
                 }
             }

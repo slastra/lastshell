@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Hyprland
 import QtQuick
 
 // Hover popout for a chip: a card floating just clear of the bar. It fades in
@@ -23,6 +24,7 @@ import QtQuick
 //   PopReading    the same line over any other picture: a graph, a Segmented
 //   KeyValueRow   a fact: key left, value right
 //   PopItem       a row of a list;  Drawer  what a row opens under it
+//   PopSelect     one of many, found by typing (it takes the keyboard)
 //   PopSwitch     a setting
 //   PopAction     a button;  Segmented  one of n
 //   Divider       between groups;  SectionLabel  starts a named one
@@ -91,7 +93,25 @@ PopupWindow {
     Component.onCompleted: PopoutRegistry.add(root)
     Component.onDestruction: PopoutRegistry.remove(root)
 
-    readonly property bool shouldShow: !pinned && (ownerHovered || cardHover.hovered)
+    // The keyboard, for a part that takes typing (PopSelect). While one
+    // holds it the popout takes a focus grab, so keys come here, and stays
+    // up with the pointer gone; a click outside ends the grab and tells
+    // the holder through keysLost().
+    property Item keyHolder: null
+    function takeKeys(item) { keyHolder = item }
+    function releaseKeys(item) { if (keyHolder === item) keyHolder = null }
+    HyprlandFocusGrab {
+        windows: [root]
+        // on the mapped surface: a grab on an unmapped one silently no-ops
+        active: root.keyHolder !== null && !root.pinned && root.backingWindowVisible
+        onCleared: {
+            const held = root.keyHolder
+            root.keyHolder = null
+            if (held) held.keysLost()
+        }
+    }
+
+    readonly property bool shouldShow: !pinned && (ownerHovered || cardHover.hovered || keyHolder !== null)
 
     implicitWidth: card.implicitWidth
     implicitHeight: card.implicitHeight + Theme.popoutGap
@@ -133,6 +153,7 @@ PopupWindow {
     Card {
         id: card
         property bool open: false
+        readonly property var popout: root   // how a part inside finds its popout (PopSelect)
         // the window spans chip edge to card; the gap is its transparent end
         anchors.horizontalCenter: parent.horizontalCenter
         // 0 = hidden, against the bar; 1 = shown, the gap away from it

@@ -17,19 +17,19 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 KIT = {
     "Popout", "KeyValueRow", "PopReading", "PopLevel", "PopItem", "PopSwitch",
-    "PopAction", "Segmented", "Drawer", "Divider", "SectionLabel", "PopText",
+    "PopAction", "Segmented", "Drawer", "PopSelect", "Divider", "SectionLabel", "PopText",
 }
 # atoms that go in a part's slots, and the flow types that hold parts
 ATOMS = {"LucideIcon", "RingIcon", "Badge", "StateDot", "Repeater", "Loader", "Row"}
 # drawn things with a body of their own; each is one file, built from tokens
 INSTRUMENTS = {
-    "Calendar", "ThreatRibbon", "StormMap", "VoiceNow", "VoiceMark", "ReaderPanel", "VoicePicker",
+    "Calendar", "ThreatRibbon", "StormMap", "VoiceNow", "VoiceMark", "ReaderPanel",
     "NetGraph", "TempGraph", "PresenceGraph", "BatteryGraph", "TorSpark",
 }
 ALLOWED = KIT | ATOMS | INSTRUMENTS
 
 # files that are a popout's body without being inside a `Popout { }` block
-BODY_FILES = ["ReaderPanel.qml", "VoicePicker.qml", "VoiceNow.qml"]
+BODY_FILES = ["ReaderPanel.qml", "VoiceNow.qml"]
 
 TYPE = re.compile(r"^\s*(?:\w+:\s*)?([A-Z]\w*)\s*\{")
 NUMBER = re.compile(r"(?<![\w.])(size|dim|spacing|height|font\.pixelSize)\s*:\s*-?\d")
