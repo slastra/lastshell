@@ -41,39 +41,28 @@ done
 
 # Nested Hyprland. It inherits the session's WAYLAND_DISPLAY and opens as a
 # window; its own clients get a fresh socket. Instance signatures are dirs in
-# $XDG_RUNTIME_DIR/hypr — diff before/after to find the new one.
-before=$(ls "$XDG_RUNTIME_DIR/hypr" 2>/dev/null)
-sockets_before=$(cd "$XDG_RUNTIME_DIR" && ls -d wayland-* 2>/dev/null)
+# $XDG_RUNTIME_DIR/hypr; ours is the one whose lock names our PID.
 Hyprland --config "$REPO/test/hyprland-test.lua" >"$OUT/hyprland.log" 2>&1 &
 HYPR_PID=$!
 
-HIS=""
+# Ours, by its own word: each instance's hyprland.lock holds the PID that
+# made it and the wayland socket it serves. Anything weaker ("the instance
+# or socket that appeared after launch") picks up another session's nested
+# compositor when two start together, and grim, wtype and wlrctl then
+# drive that session instead.
+HIS="" NWL=""
 for _ in $(seq 1 50); do
     sleep 0.2
-    for d in "$XDG_RUNTIME_DIR/hypr"/*/; do
-        d=$(basename "$d")
-        grep -q "$d" <<<"$before" || { HIS=$d; break 2; }
+    for lock in "$XDG_RUNTIME_DIR"/hypr/*/hyprland.lock; do
+        [ "$(sed -n 1p "$lock" 2>/dev/null)" = "$HYPR_PID" ] || continue
+        HIS=$(basename "$(dirname "$lock")")
+        NWL=$(sed -n 2p "$lock")
+        [ -n "$NWL" ] && [ -S "$XDG_RUNTIME_DIR/$NWL" ] && break 2
     done
 done
-[ -n "$HIS" ] || { echo "nested Hyprland never registered an instance" >&2; kill $HYPR_PID; exit 1; }
+[ -n "$HIS" ] && [ -n "$NWL" ] || { echo "nested Hyprland never registered (no lock with pid $HYPR_PID)" >&2; kill $HYPR_PID; exit 1; }
 
 hyp() { HYPRLAND_INSTANCE_SIGNATURE=$HIS hyprctl "$@"; }
-
-# The nested compositor's client socket: the one wayland-* socket that was
-# not there before it started. Never "any socket but the host's": another
-# session's nested compositor (a sway harness, the greeter preview) has one
-# too, and grim, wtype and wlrctl would then drive that session instead.
-NWL=""
-for _ in $(seq 1 50); do
-    sleep 0.2
-    [ -S "$XDG_RUNTIME_DIR/wayland-$HIS" ] && { NWL="wayland-$HIS"; break; }
-    for s in "$XDG_RUNTIME_DIR"/wayland-*; do
-        [ -S "$s" ] || continue
-        name=$(basename "$s")
-        grep -qxF "$name" <<<"$sockets_before" || { NWL=$name; break 2; }
-    done
-done
-[ -n "$NWL" ] || { echo "could not find nested wayland socket" >&2; kill $HYPR_PID; exit 1; }
 
 echo "nested: HIS=$HIS  WAYLAND_DISPLAY=$NWL  out=$OUT"
 
