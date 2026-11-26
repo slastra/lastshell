@@ -36,6 +36,8 @@ Scope {
         function toggleEco(): void { root.summon(eco) }
         function toggleGallery(): void { root.summon(gallery) }
         function toggleWifi(): void { if (Host.laptop) root.summon(wifi) }
+        // Super+I: quick capture into chit
+        function toggleChit(): void { root.summon(chitCapture) }
         // tap to start, tap again to stop (the overlay decides which)
         function toggleDictation(): void {
             if (!dictation.active) dictation.active = true
@@ -102,6 +104,15 @@ Scope {
             if (Wifi.askFor === "") return
             if (!wifiPass.active) wifiPass.active = true
             wifiPass.item.open = true
+        }
+    }
+    LazyLoader { id: chitCapture; ChitCapture {} }
+    // the chit chip's click and its "New note" action
+    Connections {
+        target: Chit
+        function onCaptureRequested() {
+            if (!chitCapture.active) chitCapture.active = true
+            chitCapture.item.open = true
         }
     }
     LazyLoader { id: dictation; Dictation {} }

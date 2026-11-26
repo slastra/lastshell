@@ -19,6 +19,7 @@ SysChips 1.0 SysChips.qml
 singleton SysStat 1.0 services/SysStat.qml
 singleton Net 1.0 services/Net.qml
 singleton Wifi 1.0 services/Wifi.qml
+singleton Chit 1.0 services/Chit.qml
 singleton Weather 1.0 services/Weather.qml
 singleton Recorder 1.0 services/Recorder.qml
 singleton Apps 1.0 services/Apps.qml
@@ -60,6 +61,7 @@ HdrChip 1.0 HdrChip.qml
 singleton Hdr 1.0 services/Hdr.qml
 singleton Audio 1.0 services/Audio.qml
 DeskwatchChip 1.0 DeskwatchChip.qml
+ChitChip 1.0 ChitChip.qml
 singleton Deskwatch 1.0 services/Deskwatch.qml
 RadarChip 1.0 RadarChip.qml
 ThreatRibbon 1.0 ThreatRibbon.qml

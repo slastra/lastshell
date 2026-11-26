@@ -118,6 +118,7 @@ nested Hyprland, in demo mode, where the password `pass` succeeds.
 | Eco mode (laptop) | `toggleEco` |
 | Wi-Fi picker (laptop layout only) | `toggleWifi` |
 | Dictation, and dictation that presses Return after the paste | `toggleDictation`, `toggleDictationSubmit` |
+| Quick note into [chit](https://github.com/slastra/chit) (needs `chitd`; `groceries: milk` adds to a list) | `toggleChit` |
 
 Bind them from your compositor config; the IPC calls are the whole
 interface.

@@ -110,6 +110,11 @@ QtObject {
         "audio-lines":   "\ue55a",
         // mixer
         "sliders-horizontal": "\ue29a",
+        // chit notes
+        "sticky-note":   "\ue303",
+        "square-check":  "\ue559",
+        "list-checks":   "\ue1d0",
+        "pin":           "\ue259",
     })
 
     function icon(name) { return glyphs[name] ?? "?" }
