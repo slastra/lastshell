@@ -28,14 +28,16 @@ Singleton {
     // open items across pinned lists: the chip's count
     readonly property int pinnedOpen: pinned.reduce((sum, n) => sum + (n.open ?? 0), 0)
 
-    // the capture box asks chitd what a line would do before saving it
-    property string previewText: ""
-    property string previewSummary: ""
-    property string previewError: ""
-
+    // the chip's click and its New note action open the composer
     signal captureRequested()
-    // a capture finished: ok, the sentence it did, or why not
-    signal captured(bool ok, string summary, string error)
+    // the composer's answers: files checked, a draft saved
+    signal inspected(var files)
+    signal composed(bool ok, string summary, string error)
+
+    // composer preview: what saving the current draft would do
+    property string draftSummary: ""
+    property string draftError: ""
+    property int _draftSeq: 0
 
     property string _notesKey: ""
     property int _req: 0
@@ -47,15 +49,20 @@ Singleton {
         return true
     }
 
-    function preview(text) {
-        previewText = text
-        if (text.trim() === "") { previewSummary = ""; previewError = ""; return }
-        send({ op: "preview", text: text, req: `preview:${text}` })
+    // draft: {title, body, list, files: [paths]}
+    function previewDraft(draft) {
+        const n = ++_draftSeq
+        if (!send({ op: "compose-preview", draft: draft, req: `cpreview:${n}` })) {
+            draftSummary = ""; draftError = "chitd isn't running"
+        }
     }
-    function capture(text) {
-        if (!send({ op: "capture", text: text, req: `capture:${++_req}` }))
-            captured(false, "", "chitd isn't running")
+    function compose(draft) {
+        if (!send({ op: "compose", draft: draft, req: `compose:${++_req}` }))
+            composed(false, "", "chitd isn't running")
     }
+    // check paths before they join a draft: [{path, name, size, type, image, error}]
+    function inspect(paths) { send({ op: "files", paths: paths, req: `files:${++_req}` }) }
+
     function check(item, on) { send({ op: "check", item: item, on: on }) }
     function pin(note, on) { send({ op: "pin", note: note, on: on }) }
     // hold activity toasts back while a chit surface is open
@@ -85,12 +92,14 @@ Singleton {
                 try { m = JSON.parse(line) } catch (e) { return }
                 if (m.event === "state") { root.apply(m); return }
                 const req = m.req ?? ""
-                if (req.startsWith("preview:")) {
-                    if (req.slice(8) !== root.previewText) return   // an older keystroke's answer
-                    root.previewSummary = m.ok ? (m.plan?.summary ?? "") : ""
-                    root.previewError = m.ok ? "" : (m.error ?? "")
-                } else if (req.startsWith("capture:")) {
-                    root.captured(m.ok === true, m.plan?.summary ?? "", m.error ?? "")
+                if (req.startsWith("cpreview:")) {
+                    if (Number(req.slice(9)) !== root._draftSeq) return   // an older edit's answer
+                    root.draftSummary = m.ok ? (m.plan?.summary ?? "") : ""
+                    root.draftError = m.ok ? "" : (m.error ?? "")
+                } else if (req.startsWith("compose:")) {
+                    root.composed(m.ok === true, m.plan?.summary ?? "", m.error ?? "")
+                } else if (req.startsWith("files:")) {
+                    root.inspected(m.files ?? [])
                 }
             }
         }

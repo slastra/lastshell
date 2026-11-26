@@ -115,6 +115,8 @@ QtObject {
         "square-check":  "\ue559",
         "list-checks":   "\ue1d0",
         "pin":           "\ue259",
+        "file":          "\ue0c0",
+        "paperclip":     "\ue12d",
     })
 
     function icon(name) { return glyphs[name] ?? "?" }
