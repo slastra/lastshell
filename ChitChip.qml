@@ -2,9 +2,8 @@ import QtQuick
 
 // chit chip: a sticky note, with the count of open items across your
 // pinned lists. Hover shows the pinned notes; tap an item to check it off.
-// Click opens the composer (the same as Super+I); a note's title opens
-// that note on the board. Hidden while chitd
-// is not running.
+// Writing and editing happen in the chit app. Hidden while chitd is not
+// running.
 Chip {
     id: root
     edge: "top"
@@ -12,8 +11,6 @@ Chip {
 
     readonly property color tone: !Chit.online ? Qt.alpha(Theme.text, 0.45)
         : Chit.pinnedOpen > 0 ? Theme.text : Theme.neutral
-
-    onClicked: Chit.captureRequested()
 
     // Popout rows, flattened so one PopItem delegate draws them all: a
     // header per pinned note, then its open items (or the start of its text).
@@ -60,7 +57,6 @@ Chip {
             : !Chit.online ? "Offline"
             : Chit.pending > 0 ? "Sending" : ""
         tone: root.tone
-        click: "new note"
         onShowingChanged: Chit.quiet(showing ? 60 : 0)
 
         Repeater {
@@ -79,8 +75,8 @@ Chip {
                 subtitle: row.kind === "text" ? row.note.body : ""
                 subtitleLines: 3
                 trailing: row.kind === "note" ? root.trailingOf(row.note) : ""
-                interactive: row.kind === "item" || row.kind === "note"
-                onClicked: row.kind === "note" ? Chit.openNote(row.note.id) : Chit.check(row.item.id, true)
+                interactive: row.kind === "item"
+                onClicked: Chit.check(row.item.id, true)
             }
         }
 
@@ -91,13 +87,6 @@ Chip {
             wrapMode: Text.WordWrap
             text: Chit.notes.filter(n => !n.trashed).length === 0 ? "No notes yet."
                 : "Pin a note to keep it here: chit pin <note>"
-        }
-
-        Divider { width: parent.width }
-
-        Row {
-            spacing: Theme.gap
-            PopAction { icon: "plus"; text: "New note"; onClicked: Chit.captureRequested() }
         }
     }
 }

@@ -112,15 +112,7 @@ QtObject {
         "sliders-horizontal": "\ue29a",
         // chit notes
         "sticky-note":   "\ue303",
-        "square-check":  "\ue559",
         "list-checks":   "\ue1d0",
-        "pin":           "\ue259",
-        "file":          "\ue0c0",
-        "paperclip":     "\ue12d",
-        "archive":         "\ue041",
-        "archive-restore": "\ue2cd",
-        "users":           "\ue1a4",
-        "pin-off":         "\ue2b6",
     })
 
     function icon(name) { return glyphs[name] ?? "?" }

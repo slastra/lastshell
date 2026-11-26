@@ -109,8 +109,6 @@ IPC = {
     "toggleHotkeys":       "This cheatsheet",
     "toggleEco":           "Eco mode",
     "toggleDictation":     "Dictation",
-    "toggleChit":          "New note (chit)",
-    "toggleChitBoard":     "All notes (chit)",
 }
 
 # other lastshell IPC targets: `ipc call <target> <function>`
