@@ -29,6 +29,7 @@ EcoDialog 1.0 EcoDialog.qml
 Dictation 1.0 Dictation.qml
 ChitCapture 1.0 ChitCapture.qml
 ChitBoard 1.0 ChitBoard.qml
+NotePanel 1.0 NotePanel.qml
 Caret 1.0 Caret.qml
 DimOverlay 1.0 DimOverlay.qml
 WifiPicker 1.0 WifiPicker.qml

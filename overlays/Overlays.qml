@@ -110,6 +110,15 @@ Scope {
     }
     LazyLoader { id: chitCapture; ChitCapture {} }
     LazyLoader { id: chitBoard; ChitBoard {} }
+    // the chip's note titles: open that note on the board
+    Connections {
+        target: Chit
+        function onOpenNoteRequested(id) {
+            if (!chitBoard.active) chitBoard.active = true
+            chitBoard.item.open = true
+            chitBoard.item.editNote(id)
+        }
+    }
     // the chit chip's click and its "New note" action
     Connections {
         target: Chit

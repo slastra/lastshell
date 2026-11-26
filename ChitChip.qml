@@ -2,7 +2,8 @@ import QtQuick
 
 // chit chip: a sticky note, with the count of open items across your
 // pinned lists. Hover shows the pinned notes; tap an item to check it off.
-// Click opens quick capture (the same box as Super+I). Hidden while chitd
+// Click opens the composer (the same as Super+I); a note's title opens
+// that note on the board. Hidden while chitd
 // is not running.
 Chip {
     id: root
@@ -78,8 +79,8 @@ Chip {
                 subtitle: row.kind === "text" ? row.note.body : ""
                 subtitleLines: 3
                 trailing: row.kind === "note" ? root.trailingOf(row.note) : ""
-                interactive: row.kind === "item"
-                onClicked: Chit.check(row.item.id, true)
+                interactive: row.kind === "item" || row.kind === "note"
+                onClicked: row.kind === "note" ? Chit.openNote(row.note.id) : Chit.check(row.item.id, true)
             }
         }
 

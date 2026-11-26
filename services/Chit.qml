@@ -32,6 +32,9 @@ Singleton {
 
     // the chip's click and its New note action open the composer
     signal captureRequested()
+    // open one note in the board's editor (the chip's note titles)
+    signal openNoteRequested(string id)
+    function openNote(id) { openNoteRequested(id) }
     // add-item answered with the new item's id (the editor focuses it)
     signal itemAdded(string id)
     signal failed(string error)
@@ -82,6 +85,10 @@ Singleton {
     function addItem(note, text, after) {
         send({ op: "add-item", note: note, text: text, after: after ?? "", req: `add:${++_req}` })
     }
+    // files onto an open note: chitd copies and uploads them
+    function attach(note, paths) { send({ op: "attach", note: note, paths: paths, req: `set:${++_req}` }) }
+    // a note becomes a checklist ("list") or text again ("text")
+    function convert(note, kind) { send({ op: "convert", note: note, kind: kind, req: `set:${++_req}` }) }
     function noteById(id) { return notes.find(n => n.id === id) ?? null }
     // a local path for an attachment (a thumb size, or "" for the file);
     // asks chitd the first time and answers through `paths`
