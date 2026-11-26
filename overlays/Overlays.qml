@@ -38,6 +38,8 @@ Scope {
         function toggleWifi(): void { if (Host.laptop) root.summon(wifi) }
         // Super+I: quick capture into chit
         function toggleChit(): void { root.summon(chitCapture) }
+        // Super+Shift+I: every note, Keep-style
+        function toggleChitBoard(): void { root.summon(chitBoard) }
         // tap to start, tap again to stop (the overlay decides which)
         function toggleDictation(): void {
             if (!dictation.active) dictation.active = true
@@ -107,6 +109,7 @@ Scope {
         }
     }
     LazyLoader { id: chitCapture; ChitCapture {} }
+    LazyLoader { id: chitBoard; ChitBoard {} }
     // the chit chip's click and its "New note" action
     Connections {
         target: Chit

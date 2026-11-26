@@ -119,6 +119,7 @@ nested Hyprland, in demo mode, where the password `pass` succeeds.
 | Wi-Fi picker (laptop layout only) | `toggleWifi` |
 | Dictation, and dictation that presses Return after the paste | `toggleDictation`, `toggleDictationSubmit` |
 | Note composer for [chit](https://github.com/slastra/chit): title, body, checklist, files by paste, picker or drop (needs `chitd`; `groceries: milk` adds to a list) | `toggleChit` |
+| The chit board: every note as a card (masonry), search, archive and trash, an editor for notes and lists | `toggleChitBoard` |
 
 Bind them from your compositor config; the IPC calls are the whole
 interface.

@@ -33,7 +33,7 @@ Chip {
     }
 
     function trailingOf(n) {
-        if (n.kind !== "list") return n.attachments > 0 ? `${n.attachments} files` : ""
+        if (n.kind !== "list") return n.files.length > 0 ? `${n.files.length} files` : ""
         if (n.open === 0) return n.done > 0 ? "all done" : "empty"
         return n.done > 0 ? `${n.open} open · ${n.done} done` : `${n.open} open`
     }
@@ -70,7 +70,7 @@ Chip {
                 icon: row.kind === "note" ? (row.note.kind === "list" ? "list-checks" : "sticky-note")
                     : row.kind === "item" ? "square" : ""
                 iconTone: row.kind === "note" ? Theme.accent : Theme.neutral
-                title: row.kind === "note" ? row.note.title
+                title: row.kind === "note" ? row.note.label
                     : row.kind === "item" ? row.item.text
                     : row.kind === "more" ? `${row.count} more`
                     : ""
@@ -88,7 +88,7 @@ Chip {
             width: parent.width
             color: Theme.neutral
             wrapMode: Text.WordWrap
-            text: Chit.notes.length === 0 ? "No notes yet."
+            text: Chit.notes.filter(n => !n.trashed).length === 0 ? "No notes yet."
                 : "Pin a note to keep it here: chit pin <note>"
         }
 

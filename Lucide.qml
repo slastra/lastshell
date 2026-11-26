@@ -117,6 +117,10 @@ QtObject {
         "pin":           "\ue259",
         "file":          "\ue0c0",
         "paperclip":     "\ue12d",
+        "archive":         "\ue041",
+        "archive-restore": "\ue2cd",
+        "users":           "\ue1a4",
+        "pin-off":         "\ue2b6",
     })
 
     function icon(name) { return glyphs[name] ?? "?" }

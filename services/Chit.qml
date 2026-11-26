@@ -21,15 +21,25 @@ Singleton {
     property bool signedIn: false
     property int pending: 0
     property string error: ""
-    // [{id, title, kind, color, body, pinned, archived, shared, open, done,
-    //   items: [{id, text, checked, indent}], attachments, reminder, updated}]
+    // [{id, title (own, may be ""), label (what to show), kind, color, body,
+    //   pinned, archived, trashed, owned, shared, open, done,
+    //   items: [{id, text, checked, indent}],
+    //   files: [{id, name, size, type, image, pending}], reminder, updated}]
     property var notes: []
-    readonly property var pinned: notes.filter(n => n.pinned && !n.archived)
+    readonly property var pinned: notes.filter(n => n.pinned && !n.archived && !n.trashed)
     // open items across pinned lists: the chip's count
     readonly property int pinnedOpen: pinned.reduce((sum, n) => sum + (n.open ?? 0), 0)
 
     // the chip's click and its New note action open the composer
     signal captureRequested()
+    // add-item answered with the new item's id (the editor focuses it)
+    signal itemAdded(string id)
+    signal failed(string error)
+
+    // local files for attachments, fetched (and cached) by chitd:
+    // "id|thumb" -> path, "" when it could not be had
+    property var paths: ({})
+    property var _asked: ({})
     // the composer's answers: files checked, a draft saved
     signal inspected(var files)
     signal composed(bool ok, string summary, string error)
@@ -62,6 +72,34 @@ Singleton {
     }
     // check paths before they join a draft: [{path, name, size, type, image, error}]
     function inspect(paths) { send({ op: "files", paths: paths, req: `files:${++_req}` }) }
+
+    // one field of one record, as chitd allows: notes title/body/color/
+    // trashed/deleted, items text/checked/deleted/indent/order, note_state
+    // pinned/archived/reminder/reminder_done, attachments deleted
+    function set(collection, id, field, value) {
+        send({ op: "set", collection: collection, id: id, field: field, value: value, req: `set:${++_req}` })
+    }
+    function addItem(note, text, after) {
+        send({ op: "add-item", note: note, text: text, after: after ?? "", req: `add:${++_req}` })
+    }
+    function noteById(id) { return notes.find(n => n.id === id) ?? null }
+    // a local path for an attachment (a thumb size, or "" for the file);
+    // asks chitd the first time and answers through `paths`
+    function fileFor(id, thumb) {
+        const key = `${id}|${thumb ?? ""}`
+        if (paths[key] !== undefined) return paths[key]
+        if (!_asked[key]) {
+            _asked[key] = true
+            send({ op: "fetch", id: id, thumb: thumb ?? "", req: `fetch:${key}` })
+        }
+        return ""
+    }
+    // fetch the original and hand it to the desktop's default app
+    function openFile(id) {
+        const key = `${id}|`
+        if (paths[key]) { Quickshell.execDetached(["xdg-open", paths[key]]); return }
+        send({ op: "fetch", id: id, thumb: "", req: `open:${key}` })
+    }
 
     function check(item, on) { send({ op: "check", item: item, on: on }) }
     function pin(note, on) { send({ op: "pin", note: note, on: on }) }
@@ -100,6 +138,20 @@ Singleton {
                     root.composed(m.ok === true, m.plan?.summary ?? "", m.error ?? "")
                 } else if (req.startsWith("files:")) {
                     root.inspected(m.files ?? [])
+                } else if (req.startsWith("fetch:") || req.startsWith("open:")) {
+                    const key = req.slice(req.indexOf(":") + 1)
+                    const next = Object.assign({}, root.paths)
+                    next[key] = m.ok ? m.path : ""
+                    root.paths = next
+                    if (req.startsWith("open:")) {
+                        if (m.ok) Quickshell.execDetached(["xdg-open", m.path])
+                        else root.failed(m.error ?? "couldn't open the file")
+                    }
+                } else if (req.startsWith("add:")) {
+                    if (m.ok) root.itemAdded(m.id)
+                    else root.failed(m.error ?? "")
+                } else if (req.startsWith("set:")) {
+                    if (!m.ok) root.failed(m.error ?? "")
                 }
             }
         }
