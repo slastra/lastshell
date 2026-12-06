@@ -29,6 +29,7 @@ Scope {
         function toggleSchemes(): void { root.summon(schemes) }
         function toggleLook(): void { root.summon(look) }
         function toggleClipboard(): void { root.summon(clipboard) }
+        function toggleCalculator(): void { root.summon(calculator) }
         function toggleNotifications(): void { root.summon(center) }
         function toggleHotkeys(): void { root.summon(hotkeys) }
         function toggleOverview(): void { root.summon(overview) }
@@ -75,6 +76,7 @@ Scope {
     LazyLoader { id: schemes; SchemePicker {} }
     LazyLoader { id: look; LookDialog {} }
     LazyLoader { id: clipboard; ClipboardPicker {} }
+    LazyLoader { id: calculator; Calculator {} }
     LazyLoader { id: center; NotificationCenter { history: popups.historyModel } }
     LazyLoader { id: capture; CapturePicker {} }
     LazyLoader { id: upload; VideoUpload {} }

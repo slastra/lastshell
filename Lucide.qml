@@ -113,6 +113,8 @@ QtObject {
         // chit notes
         "sticky-note":   "\ue303",
         "list-checks":   "\ue1d0",
+        // calculator
+        "calculator":    "\ue1bc",
     })
 
     function icon(name) { return glyphs[name] ?? "?" }

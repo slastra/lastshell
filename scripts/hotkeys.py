@@ -104,6 +104,7 @@ IPC = {
     "toggleSchemes":       "Color scheme",
     "toggleLook":          "Look: radius, border, colors",
     "toggleClipboard":     "Clipboard history",
+    "toggleCalculator":    "Calculator",
     "toggleNotifications": "Notification history",
     "toggleCapture":       "Screenshot or record",
     "toggleHotkeys":       "This cheatsheet",
@@ -241,7 +242,7 @@ def parse() -> list[tuple[str, list[tuple[str, str]]]]:
                 key = f"  {key}"
 
         key = key.replace("mouse_down", "Scroll down").replace("mouse_up", "Scroll up")
-        key = key.replace("slash", "/").replace("escape", "ESC")
+        key = key.replace("slash", "/").replace("escape", "ESC").replace("equal", "=")
         key = re.sub(r"mouse:272", "Left drag", key)
         key = re.sub(r"mouse:273", "Right drag", key)
 
